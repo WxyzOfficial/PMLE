@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — PMLE 2027 Review Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --navy: #101B35;
+  --deep-blue: #172A4D;
+  --royal: #4169E1;
+  --gold: #D6B56D;
+  --champagne: #E9D9B4;
+  --off-white: #F5F7FB;
+  --light-gray: #E9EDF4;
+  --charcoal: #202B3C;
+  --muted: #788397;
+  --danger: #e45858;
+  --success: #3fb68b;
+  --warn: #e8a23f;
+  --white: #ffffff;
+  --sidebar-w: 268px;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --border: #e4e8f0;
+  --shadow-sm: 0 2px 10px rgba(16,27,53,0.05);
+  --shadow-md: 0 10px 30px rgba(16,27,53,0.09);
+  --shadow-lg: 0 24px 60px rgba(16,27,53,0.15);
+}
+body.dark {
+  --off-white: #0c1526;
+  --light-gray: #16213a;
+  --white: #131f38;
+  --charcoal: #e6ecf5;
+  --muted: #8b97ac;
+  --border: #22314e;
+  --shadow-sm: 0 2px 10px rgba(0,0,0,0.3);
+  --shadow-md: 0 10px 30px rgba(0,0,0,0.4);
+  --shadow-lg: 0 24px 60px rgba(0,0,0,0.5);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Manrope', system-ui, sans-serif;
+  background: var(--off-white); color: var(--charcoal);
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+h1,h2,h3,h4 { font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif; letter-spacing: -0.02em; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea, select { font-family: inherit; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* ===== Layout ===== */
+.app { display: flex; min-height: 100vh; }
+.sidebar {
+  width: var(--sidebar-w); flex-shrink: 0;
+  background: linear-gradient(180deg, var(--navy) 0%, var(--deep-blue) 100%);
+  color: #fff; padding: 22px 16px;
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 900;
+  display: flex; flex-direction: column;
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); }
+.brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px 22px; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 18px; }
+.brand-mark { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(135deg, var(--gold), var(--champagne)); display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 6px 16px rgba(214,181,109,0.3); }
+.brand-mark svg { width: 22px; height: 22px; stroke: var(--navy); }
+.brand-text strong { font-family: 'Plus Jakarta Sans'; font-weight: 800; font-size: 16.5px; display: block; }
+.brand-text span { font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--champagne); font-weight: 600; }
+
+.nav-group-label { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.35); font-weight: 700; padding: 16px 12px 8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 12px; border-radius: 11px; margin-bottom: 2px;
+  color: rgba(255,255,255,0.7); font-size: 13.5px; font-weight: 500;
+  cursor: pointer; transition: all 0.18s ease; position: relative;
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.nav-item.active { background: rgba(214,181,109,0.14); color: var(--champagne); font-weight: 600; }
+.nav-item.active::before { content: ''; position: absolute; left: -16px; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: var(--gold); border-radius: 0 3px 3px 0; }
+.nav-item svg { width: 18px; height: 18px; stroke: currentColor; flex-shrink: 0; }
+.sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); }
+.side-user { display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-radius: 11px; }
+.side-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--champagne)); display: grid; place-items: center; font-weight: 700; color: var(--navy); font-size: 13px; flex-shrink: 0; overflow: hidden; }
+.side-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.side-user-info { min-width: 0; flex: 1; }
+.side-user-info strong { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-user-info span { font-size: 11px; color: rgba(255,255,255,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+.main { flex: 1; margin-left: var(--sidebar-w); min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  height: 68px; padding: 0 28px; display: flex; align-items: center; gap: 16px;
+  background: var(--white); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 500;
+}
+.topbar-title { font-size: 18px; font-weight: 700; color: var(--charcoal); flex: 1; }
+.search-box { position: relative; width: 300px; max-width: 40vw; }
+.search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; stroke: var(--muted); }
+.search-box input { width: 100%; padding: 9px 12px 9px 36px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--off-white); font-size: 13px; color: var(--charcoal); outline: none; transition: all 0.2s; }
+.search-box input:focus { border-color: var(--royal); background: var(--white); }
+.icon-btn { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); transition: all 0.18s; }
+.icon-btn:hover { background: var(--off-white); color: var(--charcoal); }
+.icon-btn svg { width: 20px; height: 20px; stroke: currentColor; }
+.menu-toggle { display: none; }
+.content { padding: 28px; flex: 1; min-width: 0; }
+.view { display: none; animation: fadeIn 0.3s ease; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ===== Common components ===== */
+.page-head { margin-bottom: 24px; }
+.page-head h2 { font-size: 24px; color: var(--charcoal); margin-bottom: 6px; font-weight: 800; }
+.page-head p { color: var(--muted); font-size: 14px; }
+
+.card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-sm); }
+.card-title { font-size: 15px; font-weight: 700; color: var(--charcoal); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.card-title svg { width: 18px; height: 18px; stroke: var(--royal); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 13.5px;
+  transition: all 0.2s ease; white-space: nowrap;
+}
+.btn svg { width: 16px; height: 16px; stroke: currentColor; }
+.btn-primary { background: linear-gradient(135deg, var(--navy), var(--deep-blue)); color: #fff; box-shadow: 0 6px 18px rgba(16,27,53,0.2); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(16,27,53,0.3); }
+.btn-gold { background: linear-gradient(135deg, var(--gold), var(--champagne)); color: var(--navy); box-shadow: 0 6px 18px rgba(214,181,109,0.3); }
+.btn-gold:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(214,181,109,0.45); }
+.btn-outline { background: transparent; color: var(--charcoal); border: 1.5px solid var(--border); }
+.btn-outline:hover { border-color: var(--royal); color: var(--royal); }
+.btn-sm { padding: 7px 12px; font-size: 12.5px; }
+.btn-danger { background: rgba(228,88,88,0.1); color: var(--danger); border: 1.5px solid rgba(228,88,88,0.25); }
+.btn-danger:hover { background: var(--danger); color: #fff; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; }
+.btn-block { width: 100%; }
+
+/* Stat cards */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 20px; position: relative; overflow: hidden; box-shadow: var(--shadow-sm);
+}
+.stat-icon { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 14px; }
+.stat-icon svg { width: 20px; height: 20px; stroke: currentColor; }
+.stat-icon.blue { background: rgba(65,105,225,0.12); color: var(--royal); }
+.stat-icon.gold { background: rgba(214,181,109,0.16); color: #b8934f; }
+.stat-icon.green { background: rgba(63,182,139,0.12); color: var(--success); }
+.stat-icon.red { background: rgba(228,88,88,0.12); color: var(--danger); }
+.stat-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.stat-value { font-size: 27px; font-weight: 800; color: var(--charcoal); font-family: 'Plus Jakarta Sans'; line-height: 1; }
+.stat-value small { font-size: 13px; color: var(--muted); font-weight: 600; margin-left: 3px; }
+
+/* Progress bar */
+.progress { height: 8px; background: var(--light-gray); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--royal), #6b8eeb); border-radius: 999px; transition: width 0.6s ease; }
+.progress-fill.gold { background: linear-gradient(90deg, var(--gold), var(--champagne)); }
+.progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+
+/* Two column */
+.two-col { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+
+/* List items */
+.list-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.15s; }
+.list-item:last-child { border-bottom: none; }
+.list-item:hover { padding-left: 6px; }
+.list-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; background: var(--off-white); }
+.list-icon svg { width: 18px; height: 18px; stroke: var(--royal); }
+.list-body { flex: 1; min-width: 0; }
+.list-body strong { font-size: 13.5px; display: block; color: var(--charcoal); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-body span { font-size: 12px; color: var(--muted); }
+.list-meta { font-size: 12px; color: var(--muted); flex-shrink: 0; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.badge.blue { background: rgba(65,105,225,0.1); color: var(--royal); }
+.badge.green { background: rgba(63,182,139,0.12); color: var(--success); }
+.badge.gold { background: rgba(214,181,109,0.16); color: #b8934f; }
+.badge.red { background: rgba(228,88,88,0.1); color: var(--danger); }
+.badge.gray { background: var(--light-gray); color: var(--muted); }
+
+/* Subjects grid */
+.subject-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.subject-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden; }
+.subject-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--royal), var(--gold)); transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+.subject-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.subject-card:hover::before { transform: scaleX(1); }
+.subject-icon { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, rgba(65,105,225,0.12), rgba(214,181,109,0.12)); display: grid; place-items: center; margin-bottom: 16px; }
+.subject-icon svg { width: 24px; height: 24px; stroke: var(--royal); }
+.subject-card h3 { font-size: 16px; color: var(--charcoal); margin-bottom: 6px; font-weight: 700; }
+.subject-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; line-height: 1.6; min-height: 38px; }
+.subject-progress-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+
+/* Empty state */
+.empty { text-align: center; padding: 48px 20px; }
+.empty svg { width: 56px; height: 56px; stroke: var(--muted); opacity: 0.5; margin-bottom: 16px; }
+.empty h4 { font-size: 16px; color: var(--charcoal); margin-bottom: 6px; }
+.empty p { font-size: 13px; color: var(--muted); max-width: 340px; margin: 0 auto 18px; }
+
+/* Skeleton */
+.skeleton { background: linear-gradient(90deg, var(--light-gray) 25%, var(--border) 50%, var(--light-gray) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 8px; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* Lesson reader */
+.lesson-layout { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+.lesson-nav { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; position: sticky; top: 90px; }
+.lesson-nav h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 12px; padding: 0 8px; }
+.lesson-nav-item { padding: 10px 12px; border-radius: 8px; font-size: 13px; color: var(--charcoal); cursor: pointer; margin-bottom: 2px; display: flex; align-items: center; gap: 8px; transition: all 0.15s; }
+.lesson-nav-item:hover { background: var(--off-white); }
+.lesson-nav-item.active { background: rgba(65,105,225,0.1); color: var(--royal); font-weight: 600; }
+.lesson-nav-item .check { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--border); flex-shrink: 0; display: grid; place-items: center; }
+.lesson-nav-item .check.done { background: var(--success); border-color: var(--success); }
+.lesson-nav-item .check.done::after { content: ''; width: 3px; height: 6px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-top: -1px; }
+
+.reader { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 32px; min-height: 500px; }
+.reader-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--border); }
+.reader-toolbar .spacer { flex: 1; }
+.reader-progress { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.reader h1.lesson-title { font-size: 26px; color: var(--charcoal); margin-bottom: 8px; line-height: 1.25; }
+.lesson-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); margin-bottom: 24px; }
+.lesson-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.lesson-meta svg { width: 14px; height: 14px; stroke: currentColor; }
+.lesson-content { font-size: var(--reader-font, 16px); line-height: 1.75; color: var(--charcoal); }
+.lesson-content h2 { font-size: 20px; margin: 26px 0 12px; color: var(--charcoal); }
+.lesson-content h3 { font-size: 17px; margin: 20px 0 10px; color: var(--charcoal); }
+.lesson-content p { margin-bottom: 14px; }
+.lesson-content ul, .lesson-content ol { margin: 0 0 14px 22px; }
+.lesson-content li { margin-bottom: 6px; }
+.lesson-content strong { color: var(--charcoal); font-weight: 700; }
+.lesson-content .definition { background: rgba(65,105,225,0.06); border-left: 3px solid var(--royal); padding: 14px 16px; border-radius: 8px; margin: 16px 0; }
+.lesson-content .objectives { background: rgba(214,181,109,0.08); border: 1px solid rgba(214,181,109,0.25); border-radius: 10px; padding: 16px; margin-bottom: 22px; }
+.lesson-content .objectives h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: #b8934f; margin-bottom: 10px; }
+.lesson-content .summary { background: var(--off-white); border-radius: 10px; padding: 16px; margin-top: 24px; }
+.lesson-content .summary h4 { font-size: 14px; color: var(--charcoal); margin-bottom: 10px; }
+.lesson-content .theorist { background: var(--off-white); border-radius: 10px; padding: 16px; margin: 16px 0; }
+.lesson-content .theorist h4 { color: var(--royal); font-size: 14px; margin-bottom: 6px; }
+.lesson-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); }
+.search-highlight { background: rgba(214,181,109,0.4); border-radius: 2px; }
+
+/* Quiz */
+.quiz-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 18px; }
+.quiz-timer { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: var(--charcoal); padding: 8px 14px; background: var(--off-white); border-radius: 10px; }
+.quiz-timer svg { width: 18px; height: 18px; stroke: var(--royal); }
+.quiz-timer.warn { background: rgba(228,88,88,0.1); color: var(--danger); }
+.quiz-timer.warn svg { stroke: var(--danger); }
+.quiz-layout { display: grid; grid-template-columns: 1fr 220px; gap: 20px; }
+.question-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 28px; }
+.q-number { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+.q-text { font-size: 16.5px; color: var(--charcoal); font-weight: 600; margin-bottom: 22px; line-height: 1.5; }
+.choices { display: flex; flex-direction: column; gap: 10px; }
+.choice { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 11px; cursor: pointer; transition: all 0.18s; }
+.choice:hover { border-color: var(--royal); background: rgba(65,105,225,0.03); }
+.choice.selected { border-color: var(--royal); background: rgba(65,105,225,0.07); }
+.choice.correct { border-color: var(--success); background: rgba(63,182,139,0.08); }
+.choice.incorrect { border-color: var(--danger); background: rgba(228,88,88,0.07); }
+.choice-letter { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--border); display: grid; place-items: center; font-size: 12.5px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+.choice.selected .choice-letter { background: var(--royal); border-color: var(--royal); color: #fff; }
+.choice.correct .choice-letter { background: var(--success); border-color: var(--success); color: #fff; }
+.choice.incorrect .choice-letter { background: var(--danger); border-color: var(--danger); color: #fff; }
+.choice-text { font-size: 14px; color: var(--charcoal); line-height: 1.5; padding-top: 2px; }
+.q-nav-panel { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; height: fit-content; position: sticky; top: 90px; }
+.q-nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 18px; }
+.q-dot { aspect-ratio: 1; border-radius: 7px; border: 1.5px solid var(--border); display: grid; place-items: center; font-size: 11.5px; font-weight: 700; cursor: pointer; color: var(--muted); transition: all 0.15s; }
+.q-dot:hover { border-color: var(--royal); }
+.q-dot.answered { background: var(--royal); border-color: var(--royal); color: #fff; }
+.q-dot.flagged { background: var(--warn); border-color: var(--warn); color: #fff; }
+.q-dot.current { box-shadow: 0 0 0 3px rgba(65,105,225,0.25); }
+.q-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted); margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.q-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.q-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+.result-hero { text-align: center; padding: 32px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: 20px; }
+.result-score { font-size: 52px; font-weight: 800; font-family: 'Plus Jakarta Sans'; line-height: 1; margin-bottom: 8px; }
+.result-score.pass { color: var(--success); }
+.result-score.fail { color: var(--danger); }
+.result-sub { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+.result-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 720px; margin: 0 auto; }
+.result-stat { background: var(--off-white); border-radius: 10px; padding: 14px; }
+.result-stat .n { font-size: 22px; font-weight: 800; font-family: 'Plus Jakarta Sans'; }
+.result-stat .l { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.explanation-box { background: rgba(63,182,139,0.06); border-left: 3px solid var(--success); padding: 14px 16px; border-radius: 8px; margin-top: 16px; font-size: 13.5px; color: var(--charcoal); line-height: 1.6; }
+.explanation-box.wrong { background: rgba(228,88,88,0.06); border-left-color: var(--danger); }
+.review-item { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; margin-bottom: 14px; }
+
+/* Flashcards */
+.flashcard-stage { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.flashcard { width: 100%; max-width: 620px; height: 340px; perspective: 1400px; cursor: pointer; }
+.flashcard-inner { position: relative; width: 100%; height: 100%; transition: transform 0.55s; transform-style: preserve-3d; }
+.flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+.flashcard-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 20px; padding: 36px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; box-shadow: var(--shadow-md); border: 1px solid var(--border); }
+.flashcard-front { background: var(--white); }
+.flashcard-back { background: linear-gradient(135deg, var(--navy), var(--deep-blue)); color: #fff; transform: rotateY(180deg); }
+.flashcard-tag { position: absolute; top: 18px; left: 20px; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.flashcard-back .flashcard-tag { color: var(--champagne); }
+.flashcard-q { font-size: 22px; font-weight: 700; color: var(--charcoal); line-height: 1.4; font-family: 'Plus Jakarta Sans'; }
+.flashcard-a { font-size: 18px; line-height: 1.55; color: #fff; }
+.flashcard-hint { position: absolute; bottom: 18px; left: 0; right: 0; font-size: 11.5px; color: var(--muted); text-align: center; }
+.flashcard-back .flashcard-hint { color: rgba(255,255,255,0.5); }
+.fc-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* Notes */
+.notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.note-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; cursor: pointer; transition: all 0.2s; position: relative; }
+.note-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.note-card h4 { font-size: 15px; color: var(--charcoal); margin-bottom: 8px; padding-right: 60px; }
+.note-card p { font-size: 13px; color: var(--muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.note-card .note-meta { font-size: 11px; color: var(--muted); margin-top: 12px; display: flex; justify-content: space-between; }
+.note-actions { position: absolute; top: 14px; right: 14px; display: flex; gap: 4px; }
+.note-actions button { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; color: var(--muted); }
+.note-actions button:hover { background: var(--off-white); color: var(--charcoal); }
+.note-actions svg { width: 14px; height: 14px; stroke: currentColor; }
+
+/* Planner */
+.task-list { display: flex; flex-direction: column; gap: 10px; }
+.task-item { display: flex; align-items: center; gap: 14px; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.task-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border); cursor: pointer; flex-shrink: 0; display: grid; place-items: center; transition: all 0.15s; }
+.task-check:hover { border-color: var(--royal); }
+.task-check.done { background: var(--success); border-color: var(--success); }
+.task-check.done::after { content: ''; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-top: -2px; }
+.task-body { flex: 1; min-width: 0; }
+.task-body strong { font-size: 13.5px; display: block; margin-bottom: 2px; }
+.task-body strong.done { text-decoration: line-through; color: var(--muted); }
+.task-body span { font-size: 12px; color: var(--muted); }
+.task-actions { display: flex; gap: 4px; }
+.task-actions button { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; color: var(--muted); }
+.task-actions button:hover { background: var(--off-white); color: var(--charcoal); }
+.task-actions svg { width: 15px; height: 15px; stroke: currentColor; }
+
+/* Forms */
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--charcoal); margin-bottom: 6px; }
+.form-control, .form-group input, .form-group textarea, .form-group select {
+  width: 100%; padding: 11px 14px; font-size: 13.5px;
+  border: 1.5px solid var(--border); border-radius: 10px;
+  background: var(--off-white); color: var(--charcoal); outline: none;
+  transition: all 0.2s; font-family: inherit;
+}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+  border-color: var(--royal); background: var(--white); box-shadow: 0 0 0 3px rgba(65,105,225,0.1);
+}
+.form-group textarea { resize: vertical; min-height: 100px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* Analytics charts */
+.chart-wrap { position: relative; height: 260px; }
+.chart-wrap.sm { height: 200px; }
+
+/* Toasts */
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 5000; display: flex; flex-direction: column; gap: 10px; max-width: 380px; }
+.toast { padding: 13px 16px; border-radius: 11px; background: var(--white); box-shadow: 0 12px 40px rgba(16,27,53,0.2); border-left: 4px solid var(--royal); display: flex; align-items: flex-start; gap: 12px; animation: toastIn 0.35s cubic-bezier(0.22,1,0.36,1); font-size: 13.5px; }
+.toast.error { border-left-color: var(--danger); }
+.toast.success { border-left-color: var(--success); }
+.toast svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+.toast.error svg { stroke: var(--danger); }
+.toast.success svg { stroke: var(--success); }
+.toast.info svg { stroke: var(--royal); }
+.toast strong { display: block; font-size: 13px; margin-bottom: 2px; color: var(--charcoal); }
+.toast span { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+@keyframes toastIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+.toast.removing { animation: toastOut 0.3s ease forwards; }
+@keyframes toastOut { to { opacity: 0; transform: translateX(30px); } }
+
+/* Modal */
+.modal-backdrop { position: fixed; inset: 0; z-index: 4000; background: rgba(16,27,53,0.6); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; }
+.modal-backdrop.open { display: flex; animation: fadeIn 0.25s ease; }
+.modal { background: var(--white); border-radius: 18px; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 28px; box-shadow: 0 30px 80px rgba(16,27,53,0.35); animation: modalIn 0.3s cubic-bezier(0.22,1,0.36,1); }
+.modal.wide { max-width: 720px; }
+@keyframes modalIn { from { transform: translateY(16px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.modal-header h3 { font-size: 19px; color: var(--charcoal); }
+.modal-close { width: 34px; height: 34px; border-radius: 9px; background: var(--off-white); display: grid; place-items: center; flex-shrink: 0; }
+.modal-close:hover { background: var(--light-gray); }
+.modal-close svg { width: 16px; height: 16px; stroke: var(--charcoal); }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+
+/* Mobile */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(16,27,53,0.5); z-index: 850; backdrop-filter: blur(2px); }
+.overlay.show { display: block; }
+
+@media (max-width: 1100px) {
+  .two-col { grid-template-columns: 1fr; }
+  .lesson-layout { grid-template-columns: 1fr; }
+  .lesson-nav { position: static; max-height: 240px; }
+  .quiz-layout { grid-template-columns: 1fr; }
+  .q-nav-panel { position: static; }
+  .result-stats { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 820px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .menu-toggle { display: grid; }
+  .topbar { padding: 0 16px; height: 62px; }
+  .search-box { display: none; }
+  .content { padding: 18px; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .reader { padding: 20px; }
+  .flashcard { height: 300px; }
+  .flashcard-q { font-size: 18px; }
+  .flashcard-a { font-size: 15px; }
+}
+@media (max-width: 540px) {
+  .stat-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat-card { padding: 15px; }
+  .stat-value { font-size: 22px; }
+  .page-head h2 { font-size: 20px; }
+  .reader h1.lesson-title { font-size: 21px; }
+  .q-text { font-size: 15px; }
+  .result-score { font-size: 42px; }
+  .modal { padding: 22px; }
+  .toast-container { top: 12px; right: 12px; left: 12px; max-width: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div id="bootLoader" style="position:fixed;inset:0;background:var(--off-white);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;">
+  <div style="width:54px;height:54px;border:4px solid var(--light-gray);border-top-color:var(--royal);border-radius:50%;animation:spin 0.9s linear infinite;"></div>
+  <div style="font-size:13px;color:var(--muted);font-weight:600;">Loading your dashboard...</div>
+</div>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+
+<div class="app" id="app" style="display:none;">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="brand-text"><strong>PMLE 2027</strong><span>Review Platform</span></div>
+    </a>
+    <div class="nav-group-label">Dashboard</div>
+    <div class="nav-item active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Overview</div>
+    <div class="nav-item" data-view="progress"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 14l3-3 4 4 5-6"/></svg>My Progress</div>
+
+    <div class="nav-group-label">Learn</div>
+    <div class="nav-item" data-view="subjects"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Subjects</div>
+    <div class="nav-item" data-view="library"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>My Learning Library</div>
+    <div class="nav-item" data-view="flashcards"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/></svg>Flashcards</div>
+    <div class="nav-item" data-view="notes"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>My Notes</div>
+    <div class="nav-item" data-view="bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>Bookmarks</div>
+
+    <div class="nav-group-label">Assess</div>
+    <div class="nav-item" data-view="quiz"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Quiz Center</div>
+    <div class="nav-item" data-view="exam"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Practice Examination</div>
+
+    <div class="nav-group-label">Plan & Explore</div>
+    <div class="nav-item" data-view="planner"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Study Planner</div>
+    <div class="nav-item" data-view="resources"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>Extended Resources</div>
+    <div class="nav-item" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings</div>
+
+    <div class="sidebar-footer">
+      <div class="side-user">
+        <div class="side-avatar" id="sideAvatar">--</div>
+        <div class="side-user-info"><strong id="sideName">Loading...</strong><span id="sideEmail">...</span></div>
+      </div>
+      <div class="nav-item" id="logoutBtn" style="color:rgba(255,255,255,0.55);">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Logout
+      </div>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-title" id="topbarTitle">Overview</div>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="globalSearch" placeholder="Search lessons, notes, resources..." />
+      </div>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+    </header>
+
+    <div class="content">
+      <!-- OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="page-head">
+          <h2>Welcome back, <span id="welcomeName">Learner</span></h2>
+          <p id="welcomeSub">Here's your review snapshot for the 2027 BLEPP.</p>
+        </div>
+        <div class="stat-grid" id="statGrid"></div>
+
+        <div class="two-col" style="margin-bottom:20px;">
+          <div>
+            <div class="card" style="margin-bottom:20px;">
+              <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Continue Learning</div>
+              <div id="continueLearning"></div>
+            </div>
+            <div class="card">
+              <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Recent Quiz Results</div>
+              <div id="recentQuizzes"></div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:20px;">
+              <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 14l3-3 4 4 5-6"/></svg>Overall Progress</div>
+              <div id="overallProgress"></div>
+            </div>
+            <div class="card">
+              <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Upcoming Tasks</div>
+              <div id="upcomingTasks"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Recommended For You</div>
+          <div id="recommended"></div>
+        </div>
+      </section>
+
+      <!-- SUBJECTS -->
+      <section class="view" id="view-subjects">
+        <div class="page-head">
+          <h2>Review Subjects</h2>
+          <p>All four BLEPP examination areas — organized into topics and lessons.</p>
+        </div>
+        <div class="subject-cards" id="subjectCards"></div>
+        <div id="subjectDetail" style="margin-top:24px;display:none;"></div>
+      </section>
+
+      <!-- LIBRARY -->
+      <section class="view" id="view-library">
+        <div class="page-head">
+          <h2>My Learning Library</h2>
+          <p>Everything you've completed, saved, and written — organized in one place.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;" id="libraryTabs">
+          <button class="btn btn-sm btn-primary" data-libtab="completed">Completed Lessons</button>
+          <button class="btn btn-sm btn-outline" data-libtab="history">Learning History</button>
+          <button class="btn btn-sm btn-outline" data-libtab="concepts">Important Concepts</button>
+        </div>
+        <div id="libraryContent"></div>
+      </section>
+
+      <!-- FLASHCARDS -->
+      <section class="view" id="view-flashcards">
+        <div class="page-head">
+          <h2>Flashcards</h2>
+          <p>Memorize theories, theorists, definitions, and concepts with active recall.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+          <select id="flashcardSubjectFilter" class="form-control" style="max-width:220px;"></select>
+          <button class="btn btn-outline btn-sm" id="shuffleCards"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>Shuffle</button>
+          <button class="btn btn-gold btn-sm" id="addFlashcardBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Card</button>
+        </div>
+        <div class="flashcard-stage">
+          <div class="flashcard" id="flashcard">
+            <div class="flashcard-inner">
+              <div class="flashcard-face flashcard-front">
+                <div class="flashcard-tag" id="fcFrontTag">TERM</div>
+                <div class="flashcard-q" id="fcFront">Loading...</div>
+                <div class="flashcard-hint">Click to reveal answer</div>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <div class="flashcard-tag" id="fcBackTag">ANSWER</div>
+                <div class="flashcard-a" id="fcBack">...</div>
+                <div class="flashcard-hint">Click to flip back</div>
+              </div>
+            </div>
+          </div>
+          <div class="fc-controls">
+            <button class="btn btn-outline btn-sm" id="fcPrev">Previous</button>
+            <button class="btn btn-outline btn-sm" id="fcNeedReview" style="color:#b8934f;border-color:rgba(214,181,109,0.4);">Need More Review</button>
+            <button class="btn btn-gold btn-sm" id="fcKnow">Know This</button>
+            <button class="btn btn-outline btn-sm" id="fcNext">Next</button>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);font-weight:600;" id="fcCounter">0 / 0</div>
+        </div>
+      </section>
+
+      <!-- NOTES -->
+      <section class="view" id="view-notes">
+        <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+          <div><h2>My Notes</h2><p>Write, organize, and revisit personal notes by subject.</p></div>
+          <button class="btn btn-gold btn-sm" id="addNoteBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Note</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+          <select id="noteSubjectFilter" class="form-control" style="max-width:240px;"></select>
+        </div>
+        <div class="notes-grid" id="notesGrid"></div>
+      </section>
+
+      <!-- BOOKMARKS -->
+      <section class="view" id="view-bookmarks">
+        <div class="page-head"><h2>Bookmarks</h2><p>Saved lessons, concepts, and external resources.</p></div>
+        <div id="bookmarksContent"></div>
+      </section>
+
+      <!-- QUIZ -->
+      <section class="view" id="view-quiz">
+        <div class="page-head"><h2>Quiz Center</h2><p>Topic-based and subject-based assessments with detailed explanations.</p></div>
+        <div id="quizHome"></div>
+        <div id="quizRunner" style="display:none;"></div>
+        <div id="quizResults" style="display:none;"></div>
+      </section>
+
+      <!-- EXAM -->
+      <section class="view" id="view-exam">
+        <div class="page-head"><h2>Practice Examination</h2><p>Simulate the board exam with mixed-subject, timed mock examinations.</p></div>
+        <div id="examHome"></div>
+        <div id="examRunner" style="display:none;"></div>
+        <div id="examResults" style="display:none;"></div>
+      </section>
+
+      <!-- PLANNER -->
+      <section class="view" id="view-planner">
+        <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+          <div><h2>Study Planner</h2><p>Plan your week, track daily goals, and stay consistent.</p></div>
+          <button class="btn btn-gold btn-sm" id="addTaskBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Task</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:20px;">
+          <div class="card">
+            <div class="card-title">Today's Progress</div>
+            <div id="todayProgress"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Weekly Goal</div>
+            <div id="weeklyProgress"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">All Study Tasks</div>
+          <div class="task-list" id="taskList"></div>
+        </div>
+      </section>
+
+      <!-- PROGRESS -->
+      <section class="view" id="view-progress">
+        <div class="page-head"><h2>Performance Analytics</h2><p>Real insights from your actual study activity and quiz attempts.</p></div>
+        <div class="stat-grid" id="progressStats"></div>
+        <div class="grid-2" style="margin-bottom:20px;">
+          <div class="card"><div class="card-title">Quiz Score History</div><div class="chart-wrap"><canvas id="chartScoreHistory"></canvas></div></div>
+          <div class="card"><div class="card-title">Subject Accuracy</div><div class="chart-wrap"><canvas id="chartSubjectAccuracy"></canvas></div></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:20px;">
+          <div class="card"><div class="card-title">Lessons Completed by Subject</div><div class="chart-wrap"><canvas id="chartLessons"></canvas></div></div>
+          <div class="card"><div class="card-title">Weekly Study Activity</div><div class="chart-wrap"><canvas id="chartWeekly"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Personalized Recommendations</div>
+          <div id="recommendationsList"></div>
+        </div>
+      </section>
+
+      <!-- RESOURCES -->
+      <section class="view" id="view-resources">
+        <div class="page-head"><h2>Extended Resources</h2><p>Verified external materials organized by subject. Official PRC notices are clearly labeled.</p></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+          <select id="resourceSubjectFilter" class="form-control" style="max-width:220px;"></select>
+          <select id="resourceTypeFilter" class="form-control" style="max-width:200px;">
+            <option value="all">All Types</option>
+            <option value="official">Official PRC</option>
+            <option value="pdf">PDF</option>
+            <option value="article">Article</option>
+            <option value="video">Video</option>
+            <option value="website">Website</option>
+          </select>
+        </div>
+        <div id="resourcesContent"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="page-head"><h2>Settings</h2><p>Manage your profile and preferences.</p></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Profile</div>
+            <div class="form-group"><label>Full Name</label><input type="text" id="setName" /></div>
+            <div class="form-group"><label>Email</label><input type="email" id="setEmail" disabled /></div>
+            <div class="form-group"><label>Profile Photo URL</label><input type="url" id="setPhoto" placeholder="https://..." /></div>
+            <button class="btn btn-primary btn-block" id="saveProfile">Save Changes</button>
+          </div>
+          <div class="card">
+            <div class="card-title">Preferences</div>
+            <div class="form-group"><label>Theme</label>
+              <select id="setTheme"><option value="light">Light</option><option value="dark">Dark</option></select>
+            </div>
+            <div class="form-group"><label>Reader Font Size</label>
+              <select id="setFontSize"><option value="14">Small</option><option value="16">Medium</option><option value="18">Large</option></select>
+            </div>
+            <button class="btn btn-primary btn-block" id="savePrefs">Save Preferences</button>
+            <div style="margin-top:22px;padding-top:22px;border-top:1px solid var(--border);">
+              <div class="card-title" style="color:var(--danger);">Danger Zone</div>
+              <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Sign out of your account on this device.</p>
+              <button class="btn btn-danger btn-block" id="settingsLogout">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Modal root -->
+<div class="modal-backdrop" id="modalRoot"><div class="modal" id="modalContent"></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signOut, updateProfile, sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc,
+  collection, query, where, orderBy, limit, getDocs, serverTimestamp,
+  increment, writeBatch, Timestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ============================================================
+   FIREBASE INIT
+============================================================ */
+  const firebaseConfig = {
+    apiKey: "AIzaSyBqRoGnYcaWmZFYYZvKa9S_QBaoS33enHc",
+    authDomain: "pmle-ec7d0.firebaseapp.com",
+    projectId: "pmle-ec7d0",
+    storageBucket: "pmle-ec7d0.firebasestorage.app",
+    messagingSenderId: "314284609436",
+    appId: "1:314284609436:web:e6c1d80332e0861a174259",
+    measurementId: "G-KPXDSK986Z"
+  };
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* ============================================================
+   SEED CONTENT — authoritative in-code reviewer library
+   (persisted to Firestore on first authenticated load if missing)
+============================================================ */
+const SUBJECTS = [
+  { id: 'theories', title: 'Theories of Personality', description: 'Major personality theories, theorists, and their contributions to understanding human behavior.', displayOrder: 1 },
+  { id: 'abnormal', title: 'Abnormal Psychology', description: 'Psychological disorders, diagnostic criteria, etiology, and classification systems.', displayOrder: 2 },
+  { id: 'io', title: 'Industrial-Organizational Psychology', description: 'Workplace behavior, organizational theories, selection, training, and performance management.', displayOrder: 3 },
+  { id: 'assessment', title: 'Psychological Assessment', description: 'Test construction, psychometric properties, administration, and interpretation.', displayOrder: 4 }
+];
+
+/* Each lesson: id, subjectId, title, readMinutes, objectives[], content (HTML), keyPoints[], references[] */
+const LESSONS = [
+  // ===== THEORIES OF PERSONALITY =====
+  {
+    id: 'top-sigmund-freud', subjectId: 'theories', title: 'Sigmund Freud: Psychoanalytic Theory', readMinutes: 14,
+    objectives: ['Describe the structure of personality (id, ego, superego).', 'Explain psychosexual stages of development.', 'Identify defense mechanisms in everyday behavior.'],
+    content: `<p><strong>Psychoanalytic theory</strong> is the foundational framework of personality psychology. Freud proposed that personality is composed of three interacting systems: the <strong>id</strong>, <strong>ego</strong>, and <strong>superego</strong>. These operate at conscious, preconscious, and unconscious levels.</p>
+      <div class="theorist"><h4>Sigmund Freud (1856–1939)</h4><p>Austrian neurologist, founder of psychoanalysis. Introduced the structural model of personality, the concept of the unconscious, and psychosexual theory of development.</p></div>
+      <h2>The Id</h2><p>The <strong>id</strong> is present at birth and operates on the <em>pleasure principle</em>. It seeks immediate gratification of biological drives (Eros and Thanatos) and is entirely unconscious.</p>
+      <h2>The Ego</h2><p>The <strong>ego</strong> develops to mediate between the id and reality. It functions on the <em>reality principle</em>, using secondary processes and postponing gratification until appropriate.</p>
+      <h2>The Superego</h2><p>The <strong>superego</strong> internalizes societal standards, comprising the conscience and the ego-ideal. It produces guilt when the ego violates moral standards.</p>
+      <h2>Psychosexual Stages</h2><p>Development proceeds through oral, anal, phallic, latency, and genital stages. Fixation at any stage leaves a lasting imprint on personality.</p>
+      <div class="definition"><strong>Defense mechanisms:</strong> Unconscious strategies that distort reality to reduce anxiety — e.g., repression, projection, displacement, sublimation.</div>`,
+    keyPoints: ['Id — pleasure principle, entirely unconscious.', 'Ego — reality principle, mediates conflict.', 'Superego — conscience and ego-ideal.', 'Psychosexual stages: oral, anal, phallic, latency, genital.'],
+    references: ['Freud, S. (1923). The Ego and the Id.', 'American Psychological Association — Psychoanalysis.']
+  },
+  {
+    id: 'top-carl-jung', subjectId: 'theories', title: 'Carl Jung: Analytical Psychology', readMinutes: 12,
+    objectives: ['Explain the collective unconscious and archetypes.', 'Distinguish introversion and extraversion.', 'Describe Jung\'s typology.'],
+    content: `<p><strong>Analytical psychology</strong> emphasizes the unconscious as a creative, compensatory force.</p>
+      <div class="theorist"><h4>Carl Gustav Jung (1875–1961)</h4><p>Swiss psychiatrist who broke with Freud over the primacy of sexuality. Introduced the collective unconscious and archetypes.</p></div>
+      <h2>The Collective Unconscious</h2><p>A shared psychic inheritance of humanity, containing <strong>archetypes</strong> — universal patterns such as the Hero, Mother, Shadow, Anima/Animus, and the Self.</p>
+      <h2>Attitudes and Functions</h2><p>Jung distinguished <strong>introversion</strong> (inward orientation) from <strong>extraversion</strong> (outward orientation), crossed with four functions: thinking, feeling, sensation, and intuition.</p>
+      <h2>Individuation</h2><p>The lifelong process of integrating conscious and unconscious elements to become a whole Self.</p>`,
+    keyPoints: ['Collective unconscious is shared across humanity.', 'Archetypes include the Shadow, Anima/Animus, Self.', 'Introversion vs. extraversion.', 'Individuation — the goal of psychological growth.'],
+    references: ['Jung, C.G. (1921). Psychological Types.']
+  },
+  {
+    id: 'top-personality-traits', subjectId: 'theories', title: 'Trait Theories: Allport, Cattell, Eysenck, Big Five', readMinutes: 15,
+    objectives: ['Compare trait theories of personality.', 'Describe the Big Five model.', 'Distinguish surface and source traits.'],
+    content: `<p><strong>Trait theories</strong> describe personality as stable patterns of behavior measured on continuous dimensions.</p>
+      <div class="theorist"><h4>Gordon Allport (1897–1967)</h4><p>Distinguished cardinal, central, and secondary dispositions, and emphasized the uniqueness of the individual.</p></div>
+      <div class="theorist"><h4>Raymond Cattell (1905–1998)</h4><p>Used factor analysis to identify 16 source traits (16PF); distinguished surface vs. source traits.</p></div>
+      <div class="theorist"><h4>Hans Eysenck (1916–1997)</h4><p>Reduced traits to three superfactors: extraversion, neuroticism, psychoticism (PEN model).</p></div>
+      <h2>Big Five Model (OCEAN)</h2>
+      <ul><li><strong>O</strong>penness to experience</li><li><strong>C</strong>onscientiousness</li><li><strong>E</strong>xtraversion</li><li><strong>A</strong>greeableness</li><li><strong>N</strong>euroticism</li></ul>
+      <p>The Big Five is currently the most empirically supported taxonomy of personality traits.</p>`,
+    keyPoints: ['Allport: cardinal, central, secondary dispositions.', 'Cattell: 16 source traits (16PF).', 'Eysenck: PEN model (psychoticism, extraversion, neuroticism).', 'Big Five (OCEAN) is empirically dominant.'],
+    references: ['McCrae & Costa (1987). Validation of the five-factor model.']
+  },
+
+  // ===== ABNORMAL PSYCHOLOGY =====
+  {
+    id: 'abn-anxiety-disorders', subjectId: 'abnormal', title: 'Anxiety Disorders', readMinutes: 13,
+    objectives: ['Define anxiety disorders per DSM-5.', 'Distinguish GAD, panic, and phobic disorders.', 'Identify key diagnostic features.'],
+    content: `<p>Anxiety disorders share excessive fear and anxiety that impair functioning.</p>
+      <h2>Generalized Anxiety Disorder (GAD)</h2><p>Persistent, excessive worry for at least 6 months, accompanied by restlessness, fatigue, difficulty concentrating, irritability, muscle tension, or sleep disturbance.</p>
+      <h2>Panic Disorder</h2><p>Recurrent unexpected panic attacks and persistent worry about future attacks or their consequences.</p>
+      <h2>Specific Phobia</h2><p>Marked fear of a specific object or situation, out of proportion to actual danger.</p>
+      <div class="definition"><strong>DSM-5</strong> — the Diagnostic and Statistical Manual of Mental Disorders (5th edition), published by the American Psychiatric Association.</div>`,
+    keyPoints: ['GAD: 6+ months of excessive worry.', 'Panic disorder: recurrent unexpected panic attacks.', 'Specific phobia: circumscribed fear, disproportionate to danger.'],
+    references: ['APA (2013). DSM-5.']
+  },
+  {
+    id: 'abn-mood-disorders', subjectId: 'abnormal', title: 'Mood Disorders: Depression & Bipolar', readMinutes: 14,
+    objectives: ['Describe MDD and bipolar I/II.', 'Identify diagnostic criteria for a major depressive episode.', 'Distinguish mania from hypomania.'],
+    content: `<h2>Major Depressive Disorder (MDD)</h2><p>Five or more symptoms for two weeks, including depressed mood or anhedonia — e.g., fatigue, insomnia or hypersomnia, worthlessness, poor concentration.</p>
+      <h2>Bipolar I Disorder</h2><p>At least one manic episode, which may be preceded by or followed by hypomanic or depressive episodes.</p>
+      <h2>Bipolar II Disorder</h2><p>At least one hypomanic episode and one major depressive episode; no full manic episode.</p>
+      <div class="definition"><strong>Anhedonia</strong> — loss of interest or pleasure in previously enjoyable activities.</div>`,
+    keyPoints: ['MDD: 5+ symptoms, 2 weeks, depressed mood/anhedonia.', 'Bipolar I: mania present.', 'Bipolar II: hypomania + depression, no mania.'],
+    references: ['APA (2013). DSM-5.']
+  },
+  {
+    id: 'abn-psychotic-disorders', subjectId: 'abnormal', title: 'Schizophrenia Spectrum Disorders', readMinutes: 15,
+    objectives: ['Identify positive and negative symptoms of schizophrenia.', 'Describe DSM-5 criteria.', 'Understand prodromal features.'],
+    content: `<p>Schizophrenia is a severe, chronic disorder with psychosis, affecting perception, thought, and behavior.</p>
+      <h2>Positive Symptoms</h2><p>Hallucinations, delusions, disorganized speech, and disorganized/catatonic behavior.</p>
+      <h2>Negative Symptoms</h2><p>Affective flattening, alogia, avolition, anhedonia, and asociality.</p>
+      <div class="definition"><strong>Alogia</strong> — reduced fluency or productivity of speech. <strong>Avolition</strong> — reduced motivation to initiate goal-directed behavior.</div>`,
+    keyPoints: ['Positive: hallucinations, delusions, disorganization.', 'Negative: flat affect, alogia, avolition.', 'Two or more symptoms for ≥6 months (with ≥1 month active).'],
+    references: ['APA (2013). DSM-5.']
+  },
+
+  // ===== IO PSYCHOLOGY =====
+  {
+    id: 'io-selection', subjectId: 'io', title: 'Personnel Selection & Validation', readMinutes: 12,
+    objectives: ['Describe criterion, content, and construct validity.', 'Explain utility of selection procedures.', 'Distinguish reliability and validity.'],
+    content: `<h2>Selection Process</h2><p>Personnel selection matches individuals to roles using predictors validated against job performance.</p>
+      <h2>Validity Types</h2><ul><li><strong>Criterion validity:</strong> Does the predictor correlate with performance?</li><li><strong>Content validity:</strong> Does the test sample the job domain?</li><li><strong>Construct validity:</strong> Does the test measure the intended construct?</li></ul>
+      <div class="definition"><strong>Reliability</strong> — consistency of measurement; <strong>validity</strong> — accuracy in measuring what it intends.</div>`,
+    keyPoints: ['Criterion validity = correlation with performance.', 'Content validity = job domain sampling.', 'Reliability ≠ validity: consistency vs. accuracy.'],
+    references: ['Aamodt, M. (2016). Industrial/Organizational Psychology.']
+  },
+  {
+    id: 'io-motivation', subjectId: 'io', title: 'Work Motivation Theories', readMinutes: 13,
+    objectives: ['Compare content and process theories of motivation.', 'Describe Herzberg\'s two-factor theory.', 'Explain equity theory.'],
+    content: `<h2>Content Theories</h2><p>Maslow\'s hierarchy, Alderfer\'s ERG, McClelland\'s need theory, and Herzberg\'s two-factor theory.</p>
+      <h2>Process Theories</h2><p>Vroom\'s expectancy theory, Adams\' equity theory, Locke\'s goal-setting theory.</p>
+      <div class="theorist"><h4>Frederick Herzberg</h4><p>Distinguished <em>motivators</em> (achievement, recognition, growth) from <em>hygiene factors</em> (pay, working conditions).</p></div>`,
+    keyPoints: ['Content theories focus on what motivates.', 'Process theories focus on how motivation works.', 'Herzberg: motivators vs. hygiene factors.'],
+    references: ['Herzberg, F. (1968). One More Time: How Do You Motivate Employees?']
+  },
+
+  // ===== PSYCHOLOGICAL ASSESSMENT =====
+  {
+    id: 'ass-reliability-validity', subjectId: 'assessment', title: 'Reliability & Validity in Testing', readMinutes: 14,
+    objectives: ['Define reliability and validity.', 'Identify types of reliability (test-retest, split-half, internal consistency).', 'Distinguish convergent and discriminant validity.'],
+    content: `<h2>Reliability</h2><p>Consistency of a test. Types include test-retest, parallel forms, split-half, and internal consistency (Cronbach\'s alpha, KR-20).</p>
+      <h2>Validity</h2><p>Accuracy in measuring what it intends. Types include content, criterion, construct, convergent, and discriminant validity.</p>
+      <div class="definition"><strong>Standard error of measurement (SEM)</strong> — <em>SD × √(1 − r)</em> — estimates variability of scores around a true score.</div>`,
+    keyPoints: ['Reliability: consistency.', 'Validity: accuracy.', 'Internal consistency: Cronbach alpha, KR-20.', 'SEM = SD × √(1 − rxx).'],
+    references: ['Anastasi & Urbina (1997). Psychological Testing.']
+  },
+  {
+    id: 'ass-intelligence', subjectId: 'assessment', title: 'Theories of Intelligence & IQ Tests', readMinutes: 14,
+    objectives: ['Compare theories of intelligence.', 'Describe WAIS structure.', 'Explain IQ distribution.'],
+    content: `<h2>Theories</h2><p>Spearman (g factor), Thurstone (primary abilities), Gardner (multiple intelligences), Sternberg (triarchic), and Cattell-Horn-Carroll (CHC) hierarchical model.</p>
+      <h2>Wechsler Scales</h2><p>WAIS and WISC yield a Full Scale IQ with mean 100 and SD 15, plus index scores for verbal comprehension, perceptual reasoning, working memory, and processing speed.</p>`,
+    keyPoints: ['Spearman: general intelligence (g).', 'Gardner: multiple intelligences.', 'Wechsler: FSIQ mean=100, SD=15.'],
+    references: ['Wechsler, D. (2008). WAIS-IV.']
+  },
+  {
+    id: 'ass-test-construction', subjectId: 'assessment', title: 'Test Construction & Item Analysis', readMinutes: 12,
+    objectives: ['Describe steps in test construction.', 'Explain item difficulty and discrimination.', 'Identify item analysis indices.'],
+    content: `<h2>Steps</h2><ol><li>Define the construct.</li><li>Develop a table of specifications.</li><li>Write items.</li><li>Pilot test.</li><li>Item analysis.</li><li>Revise.</li></ol>
+      <h2>Item Analysis</h2><p><strong>Difficulty index (p)</strong> — proportion answering correctly. <strong>Discrimination index (D)</strong> — difference in p between high and low scorers.</p>`,
+    keyPoints: ['Table of specifications guides content balance.', 'p = proportion correct.', 'D = p(upper) − p(lower).'],
+    references: ['Crocker & Algina (1986). Introduction to Classical and Modern Test Theory.']
+  }
+];
+
+/* QUIZZES — each has id, title, subjectId, category, timeLimit (seconds), questions[] */
+function q(qText, choices, correct, explanation) { return { q: qText, choices, correct, explanation }; }
+const QUIZZES = [
+  {
+    id: 'quiz-freud', title: 'Freud & Psychoanalytic Theory', subjectId: 'theories', category: 'Topic Quiz', timeLimit: 600,
+    questions: [
+      q('Which structure of personality operates on the pleasure principle?', ['Ego', 'Superego', 'Id', 'Persona'], 2, 'The id is the only structure present at birth and operates entirely on the pleasure principle, seeking immediate gratification of drives.'),
+      q('Which defense mechanism involves attributing one\'s own unacceptable impulses to others?', ['Repression', 'Projection', 'Displacement', 'Sublimation'], 1, 'Projection involves attributing unacceptable thoughts or impulses to another person. Repression pushes them out of awareness; displacement redirects to a safer target; sublimation channels them into socially acceptable outlets.'),
+      q('According to Freud, the superego is composed of the:', ['Ego and id', 'Conscience and ego-ideal', 'Id and libido', 'Persona and shadow'], 1, 'The superego includes the conscience (prohibitions) and the ego-ideal (aspirations). The ego and id are separate structures.'),
+      q('In which psychosexual stage does the Oedipus complex occur?', ['Oral', 'Anal', 'Phallic', 'Latency'], 2, 'The Oedipus complex occurs in the phallic stage (ages 3–6).'),
+      q('Which is NOT a psychosexual stage in Freud\'s theory?', ['Oral', 'Latency', 'Genital', 'Cognitive'], 3, 'Freud\'s stages are oral, anal, phallic, latency, and genital. "Cognitive" is not one of them.')
+    ]
+  },
+  {
+    id: 'quiz-jung', title: 'Jung & Analytical Psychology', subjectId: 'theories', category: 'Topic Quiz', timeLimit: 480,
+    questions: [
+      q('Jung\'s concept of the collective unconscious is populated by:', ['Complexes', 'Archetypes', 'Fixations', 'Schemas'], 1, 'The collective unconscious contains archetypes — universal symbolic patterns.'),
+      q('Which pair reflects Jung\'s two attitudes?', ['Conscious / Unconscious', 'Introversion / Extraversion', 'Id / Superego', 'Eros / Thanatos'], 1, 'Jung described two primary attitudes: introversion and extraversion.'),
+      q('The integration of conscious and unconscious elements in Jungian theory is called:', ['Individuation', 'Self-actualization', 'Actualization', 'Rationalization'], 0, 'Individuation is the process of integrating conscious and unconscious to become a whole Self.'),
+      q('Which is an archetype in Jung\'s theory?', ['Shadow', 'Libido', 'Ego', 'Reaction formation'], 0, 'The Shadow is a key archetype. Libido is psychic energy; ego is a structure; reaction formation is a defense mechanism.'),
+      q('Carl Jung originally trained under:', ['Alfred Adler', 'Sigmund Freud', 'B.F. Skinner', 'William James'], 1, 'Jung collaborated closely with Freud before breaking away.')
+    ]
+  },
+  {
+    id: 'quiz-traits', title: 'Trait Theories', subjectId: 'theories', category: 'Chapter Quiz', timeLimit: 600,
+    questions: [
+      q('Which trait theorist identified 16 source traits using factor analysis?', ['Allport', 'Cattell', 'Eysenck', 'McCrae'], 1, 'Cattell identified 16 source traits, forming the basis of the 16PF.'),
+      q('The Big Five model acronym OCEAN stands for Openness, Conscientiousness, Extraversion, Agreeableness, and:', ['Neuroticism', 'Narcissism', 'Need for achievement', 'Negativity'], 0, 'N = Neuroticism.'),
+      q('Eysenck\'s PEN model includes psychoticism, extraversion, and:', ['Neuroticism', 'Narcissism', 'Need for cognition', 'Norm'], 0, 'The PEN model is Psychoticism, Extraversion, and Neuroticism.'),
+      q('Allport\'s most pervasive dispositions are called:', ['Central traits', 'Cardinal traits', 'Secondary traits', 'Surface traits'], 1, 'Cardinal traits are so pervasive they characterize the whole person.'),
+      q('Who distinguished surface traits from source traits?', ['Allport', 'Cattell', 'Eysenck', 'Costa'], 1, 'Cattell distinguished surface traits (observable) from source traits (underlying factors).')
+    ]
+  },
+  {
+    id: 'quiz-anxiety', title: 'Anxiety Disorders', subjectId: 'abnormal', category: 'Topic Quiz', timeLimit: 540,
+    questions: [
+      q('GAD requires excessive worry for at least:', ['1 month', '3 months', '6 months', '12 months'], 2, 'DSM-5 requires excessive anxiety for at least 6 months for GAD.'),
+      q('A panic attack is characterized by:', ['Slow, gradual onset over days', 'Abrupt surge of intense fear peaking in minutes', 'Prolonged low mood', 'Nightmares only'], 1, 'A panic attack is an abrupt surge of intense fear reaching a peak within minutes.'),
+      q('Which is a psychological disorder involving fear of social situations?', ['Specific phobia', 'Agoraphobia', 'Social anxiety disorder', 'Panic disorder'], 2, 'Social anxiety disorder involves marked fear of social or performance situations.'),
+      q('Which is NOT a common symptom of panic attack?', ['Palpitations', 'Sweating', 'Anhedonia lasting months', 'Fear of dying'], 2, 'Anhedonia lasting months suggests depression rather than a panic attack.'),
+      q('A specific phobia is fear of:', ['A specific object or situation', 'Social situations only', 'Being alone', 'Any situation'], 0, 'Specific phobia is a marked fear of a specific object or situation.')
+    ]
+  },
+  {
+    id: 'quiz-mood', title: 'Mood Disorders', subjectId: 'abnormal', category: 'Topic Quiz', timeLimit: 540,
+    questions: [
+      q('Major depressive disorder requires symptoms for at least:', ['3 days', '1 week', '2 weeks', '1 month'], 2, 'MDD requires 5+ symptoms over 2 weeks.'),
+      q('A manic episode is a hallmark of:', ['MDD', 'Bipolar I', 'Bipolar II', 'Dysthymia'], 1, 'Bipolar I requires at least one manic episode.'),
+      q('Hypomania differs from mania chiefly by:', ['Duration and severity', 'Presence of psychosis only', 'Being chronic', 'Presence of anxiety'], 0, 'Hypomania is less severe and shorter (at least 4 days) than mania (at least 1 week) and lacks marked impairment or psychosis.'),
+      q('Anhedonia is best defined as:', ['Excessive pleasure', 'Loss of pleasure/interest', 'Fear of pleasure', 'Pleasure in pain'], 1, 'Anhedonia is loss of interest or pleasure.'),
+      q('Bipolar II includes:', ['Mania + depression', 'Hypomania + depression', 'Only mania', 'Only depression'], 1, 'Bipolar II requires hypomania and major depression, without full mania.')
+    ]
+  },
+  {
+    id: 'quiz-psychotic', title: 'Schizophrenia Spectrum', subjectId: 'abnormal', category: 'Topic Quiz', timeLimit: 600,
+    questions: [
+      q('Which is a positive symptom of schizophrenia?', ['Flat affect', 'Alogia', 'Hallucinations', 'Avolition'], 2, 'Hallucinations are positive symptoms — additions to normal experience.'),
+      q('Negative symptoms include:', ['Delusions', 'Avolition', 'Hallucinations', 'Disorganized speech'], 1, 'Avolition (reduced motivation) is a negative symptom.'),
+      q('Schizophrenia requires symptoms for at least:', ['1 month', '3 months', '6 months', '12 months'], 2, 'DSM-5 requires continuous signs for at least 6 months, with at least 1 month of active-phase symptoms.'),
+      q('Alogia refers to:', ['Poverty of speech', 'Excessive speech', 'Slowed speech', 'Disorganized speech'], 0, 'Alogia is reduced fluency/productivity of speech.'),
+      q('Which is NOT typically a positive symptom?', ['Delusion', 'Hallucination', 'Affective flattening', 'Disorganized speech'], 2, 'Affective flattening is a negative symptom.')
+    ]
+  },
+  {
+    id: 'quiz-selection', title: 'Personnel Selection & Validation', subjectId: 'io', category: 'Topic Quiz', timeLimit: 480,
+    questions: [
+      q('Criterion validity primarily concerns:', ['Content coverage', 'Correlation between test and job performance', 'Internal consistency', 'Test difficulty'], 1, 'Criterion validity correlates predictor scores with job performance.'),
+      q('Content validity is assessed by:', ['Correlation with a criterion', 'Expert judgment of domain sampling', 'Factor analysis', 'Test-retest'], 1, 'Content validity relies on expert judgment that items sample the target domain.'),
+      q('Which is a written test of general mental ability?', ['Work sample', 'Cognitive ability test', 'Interview', 'Assessment center'], 1, 'Cognitive ability tests measure general mental ability.'),
+      q('Reliability refers to:', ['Accuracy of measurement', 'Consistency of measurement', 'Job performance', 'Fairness'], 1, 'Reliability is consistency of measurement.'),
+      q('Construct validity refers to:', ['Measuring the intended theoretical construct', 'Job sampling', 'Correlation with performance', 'Test-retest reliability'], 0, 'Construct validity is the degree a test measures the intended construct.')
+    ]
+  },
+  {
+    id: 'quiz-motivation', title: 'Work Motivation Theories', subjectId: 'io', category: 'Chapter Quiz', timeLimit: 480,
+    questions: [
+      q('Herzberg\'s two-factor theory separates:', ['Motivators and hygiene factors', 'Intrinsic and extrinsic rewards', 'Needs and wants', 'Effort and performance'], 0, 'Herzberg distinguished motivators (achievement, growth) from hygiene factors (pay, working conditions).'),
+      q('Expectancy theory was proposed by:', ['Herzberg', 'Vroom', 'Maslow', 'Adams'], 1, 'Vroom proposed expectancy theory (VIE).'),
+      q('Equity theory is associated with:', ['Adams', 'Maslow', 'Herzberg', 'Skinner'], 0, 'Adams proposed equity theory, focusing on perceived fairness.'),
+      q('Maslow\'s highest need level is:', ['Safety', 'Esteem', 'Self-actualization', 'Belonging'], 2, 'Self-actualization is the top of Maslow\'s hierarchy.'),
+      q('Which is a content theory of motivation?', ['Equity theory', 'Expectancy theory', 'Herzberg\'s two-factor theory', 'Goal-setting theory'], 2, 'Herzberg\'s two-factor theory is a content theory. Expectancy, equity, and goal-setting are process theories.')
+    ]
+  },
+  {
+    id: 'quiz-reliability-validity', title: 'Reliability & Validity', subjectId: 'assessment', category: 'Topic Quiz', timeLimit: 540,
+    questions: [
+      q('The standard error of measurement is calculated as:', ['SD × r', 'SD × √(1 − r)', 'SD / √n', 'r² × SD'], 1, 'SEM = SD × √(1 − r).'),
+      q('Cronbach\'s alpha is a measure of:', ['Test-retest reliability', 'Internal consistency', 'Content validity', 'Criterion validity'], 1, 'Cronbach\'s alpha estimates internal consistency.'),
+      q('Convergent validity is evidence that a test:', ['Correlates with measures of the same construct', 'Is uncorrelated with unrelated constructs', 'Has high internal consistency', 'Predicts job performance'], 0, 'Convergent validity shows correlation with measures of the same construct.'),
+      q('Discriminant validity is:', ['Correlation with the same construct', 'Lack of correlation with unrelated constructs', 'High test-retest r', 'High alpha'], 1, 'Discriminant validity shows low correlation with unrelated constructs.'),
+      q('KR-20 is appropriate when items are:', ['Continuous', 'Dichotomous', 'Categorical (poly)', 'Free response'], 1, 'KR-20 is used for dichotomous (right/wrong) items.')
+    ]
+  },
+  {
+    id: 'quiz-intelligence', title: 'Intelligence & IQ', subjectId: 'assessment', category: 'Topic Quiz', timeLimit: 540,
+    questions: [
+      q('Spearman\'s theory emphasizes:', ['Multiple intelligences', 'A general intelligence (g) factor', 'Triarchic intelligence', 'Emotional intelligence'], 1, 'Spearman proposed a general intelligence factor (g).'),
+      q('Gardner is known for:', ['Triarchic theory', 'Multiple intelligences', 'CHC model', 'g factor'], 1, 'Gardner proposed multiple intelligences.'),
+      q('The Wechsler FSIQ has a mean of:', ['50', '100', '115', '120'], 1, 'FSIQ mean = 100, SD = 15.'),
+      q('Sternberg\'s triarchic theory includes analytical, creative, and:', ['Practical', 'Emotional', 'Social', 'Verbal'], 0, 'The three are analytical, creative, and practical.'),
+      q('CHC model stands for:', ['Cattell-Horn-Carroll', 'Cattell-Horn-Clinical', 'Core-Human-Cognition', 'Cognitive-Holistic-Correlation'], 0, 'CHC = Cattell-Horn-Carroll.')
+    ]
+  },
+  {
+    id: 'quiz-test-construction', title: 'Test Construction', subjectId: 'assessment', category: 'Chapter Quiz', timeLimit: 480,
+    questions: [
+      q('The table of specifications primarily ensures:', ['Item difficulty', 'Content balance and representativeness', 'Reliability', 'Fairness across groups'], 1, 'The TOS ensures content representativeness.'),
+      q('Item difficulty (p) is defined as:', ['Proportion answering correctly', 'Mean score', 'Correlation', 'Discrimination'], 0, 'p = proportion of examinees answering correctly.'),
+      q('Discrimination index (D) compares:', ['Upper and lower scoring groups', 'Groups of different ages', 'Men and women', 'High vs. low IQ'], 0, 'D = p(upper) − p(lower) — comparing high vs low scoring groups.'),
+      q('An ideal item difficulty (p) is typically around:', ['0.10', '0.50', '0.90', '1.00'], 1, 'p ≈ 0.50 maximizes discrimination, though ideal range depends on test purpose.'),
+      q('Which index is used to detect item bias?', ['DIF', 'SEM', 'KR-20', 'Cronbach'], 0, 'Differential item functioning (DIF) detects bias across groups.')
+    ]
+  }
+];
+
+/* MOCK EXAM: mixed-subject comprehensive exam */
+const MOCK_EXAMS = [
+  {
+    id: 'exam-comprehensive', title: 'Comprehensive Mock Examination', subjectId: 'mixed',
+    category: 'Mock Examination', timeLimit: 1800,
+    questions: (() => {
+      const all = [];
+      const quizzesBySubject = {};
+      QUIZZES.forEach(quiz => {
+        if (!quizzesBySubject[quiz.subjectId]) quizzesBySubject[quiz.subjectId] = [];
+        quizzesBySubject[quiz.subjectId].push(...quiz.questions);
+      });
+      ['theories', 'abnormal', 'io', 'assessment'].forEach(sid => {
+        const pool = quizzesBySubject[sid] || [];
+        // take up to 8 per subject
+        all.push(...pool.slice(0, 8));
+      });
+      return all;
+    })()
+  },
+  {
+    id: 'exam-quick-mix', title: 'Quick Mixed Review (20 items)', subjectId: 'mixed',
+    category: 'Practice Examination', timeLimit: 900,
+    questions: (() => {
+      const all = [];
+      QUIZZES.forEach(qz => all.push(...qz.questions));
+      return all.slice(0, 20);
+    })()
+  }
+];
+
+/* RESOURCES (extended) */
+const RESOURCES = [
+  { id: 'res-prc', title: 'Professional Regulation Commission', subjectId: 'official', resourceType: 'official', url: 'https://www.prc.gov.ph', source: 'PRC', verified: true, description: 'Official PRC website for announcements and examination schedules.' },
+  { id: 'res-prc-psych', title: 'PRC Board of Psychology', subjectId: 'official', resourceType: 'official', url: 'https://www.prc.gov.ph', source: 'PRC', verified: true, description: 'Official Professional Regulatory Board of Psychology notices.' },
+  { id: 'res-apa', title: 'American Psychological Association', subjectId: 'mixed', resourceType: 'website', url: 'https://www.apa.org', source: 'APA', verified: true, description: 'Professional psychology association with academic and clinical resources.' },
+  { id: 'res-dsm5', title: 'DSM-5 (APA)', subjectId: 'abnormal', resourceType: 'article', url: 'https://www.psychiatry.org/psychiatrists/practice/dsm', source: 'APA', verified: true, description: 'Diagnostic and Statistical Manual reference from the APA.' },
+  { id: 'res-who-icd', title: 'WHO ICD-11', subjectId: 'abnormal', resourceType: 'article', url: 'https://icd.who.int', source: 'WHO', verified: true, description: 'International Classification of Diseases, 11th revision.' },
+  { id: 'res-siop', title: 'Society for Industrial and Organizational Psychology', subjectId: 'io', resourceType: 'website', url: 'https://www.siop.org', source: 'SIOP', verified: true, description: 'Division 14 of APA; professional IO psychology association.' },
+  { id: 'res-testing-apa', title: 'APA Testing & Assessment', subjectId: 'assessment', resourceType: 'website', url: 'https://www.apa.org/topics/testing-assessment', source: 'APA', verified: true, description: 'Guidelines, standards, and resources on psychological testing.' }
+];
+
+/* SEED FLASHCARDS (default global deck) */
+const DEFAULT_FLASHCARDS = [
+  { id: 'fc-freud-id', question: 'Which structure operates on the pleasure principle?', answer: 'The Id — present at birth, entirely unconscious, seeks immediate gratification.', subjectId: 'theories' },
+  { id: 'fc-freud-superego', question: 'What are the two components of the superego?', answer: 'The conscience (prohibitions) and the ego-ideal (aspirations).', subjectId: 'theories' },
+  { id: 'fc-jung-collective', question: 'What is the collective unconscious?', answer: 'Jung\'s concept of a shared psychic inheritance of humanity, containing archetypes.', subjectId: 'theories' },
+  { id: 'fc-bigfive', question: 'What does OCEAN stand for in the Big Five?', answer: 'Openness, Conscientiousness, Extraversion, Agreeableness, Neuroticism.', subjectId: 'theories' },
+  { id: 'fc-gad-duration', question: 'How long must worry persist for a GAD diagnosis?', answer: 'At least 6 months.', subjectId: 'abnormal' },
+  { id: 'fc-anhedonia', question: 'Define anhedonia.', answer: 'Loss of interest or pleasure in previously enjoyable activities.', subjectId: 'abnormal' },
+  { id: 'fc-positive-symptoms', question: 'Give three positive symptoms of schizophrenia.', answer: 'Hallucinations, delusions, disorganized speech.', subjectId: 'abnormal' },
+  { id: 'fc-bipolar1', question: 'What distinguishes Bipolar I from Bipolar II?', answer: 'Bipolar I requires a full manic episode; Bipolar II has hypomania plus depression without full mania.', subjectId: 'abnormal' },
+  { id: 'fc-reliability', question: 'Define reliability.', answer: 'Consistency of measurement across time or items.', subjectId: 'assessment' },
+  { id: 'fc-sem', question: 'Formula for standard error of measurement (SEM)?', answer: 'SEM = SD × √(1 − rxx).', subjectId: 'assessment' },
+  { id: 'fc-fsiq', question: 'Mean and SD of Wechsler Full Scale IQ?', answer: 'Mean = 100, SD = 15.', subjectId: 'assessment' },
+  { id: 'fc-discrimination', question: 'How is item discrimination (D) calculated?', answer: 'D = p(upper) − p(lower), the difference in difficulty between upper and lower groups.', subjectId: 'assessment' },
+  { id: 'fc-criterion-validity', question: 'Define criterion validity.', answer: 'Degree to which a measure correlates with a relevant criterion (e.g., job performance).', subjectId: 'io' },
+  { id: 'fc-herzberg', question: 'Herzberg\'s two factors are?', answer: 'Motivators (achievement, recognition, growth) and hygiene factors (pay, conditions).', subjectId: 'io' },
+  { id: 'fc-equity', question: 'What does equity theory focus on?', answer: 'Perceived fairness — comparing one\'s input/outcome ratio to others\'.', subjectId: 'io' }
+];
+
+/* ============================================================
+   STATE
+============================================================ */
+const state = {
+  user: null,
+  profile: null,
+  progress: [],           // list of { lessonId, subjectId, completed, completedAt, lastAccessedAt }
+  quizAttempts: [],       // list of attempts
+  bookmarks: [],
+  notes: [],
+  flashcards: [],
+  studyTasks: [],
+  currentView: 'overview',
+  // runner states
+  quiz: null,   // { quiz, answers:{}, flagged:Set, current, startTime, timer }
+  exam: null,
+  flashcardDeck: [],
+  flashcardIndex: 0,
+  readerLesson: null,
+  libraryTab: 'completed'
+};
+
+/* ============================================================
+   HELPERS
+============================================================ */
+function $(id) { return document.getElementById(id); }
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(ts) {
+  if (!ts) return '—';
+  const d = ts.toDate ? ts.toDate() : (ts instanceof Date ? ts : new Date(ts));
+  return d.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+function fmtDateTime(ts) {
+  if (!ts) return '—';
+  const d = ts.toDate ? ts.toDate() : (ts instanceof Date ? ts : new Date(ts));
+  return d.toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function fmtDuration(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+function subjectById(id) { return SUBJECTS.find(s => s.id === id); }
+function lessonsBySubject(sid) { return LESSONS.filter(l => l.subjectId === sid).sort((a,b) => a.id.localeCompare(b.id)); }
+function quizById(id) { return QUIZZES.find(q => q.id === id); }
+function examById(id) { return MOCK_EXAMS.find(e => e.id === id); }
+
+function showToast(type, title, msg) {
+  const icons = {
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+  };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `${icons[type] || icons.info}<div><strong>${escapeHtml(title)}</strong><span>${escapeHtml(msg)}</span></div>`;
+  $('toastContainer').appendChild(el);
+  setTimeout(() => { el.classList.add('removing'); setTimeout(() => el.remove(), 300); }, 4000);
+}
+
+/* Custom modal */
+function openModal(html) {
+  const wrap = $('modalRoot');
+  $('modalContent').innerHTML = html;
+  wrap.classList.add('open');
+}
+function closeModal() { $('modalRoot').classList.remove('open'); $('modalContent').innerHTML = ''; }
+$('modalRoot').addEventListener('click', (e) => { if (e.target.id === 'modalRoot') closeModal(); });
+
+function confirmModal({ title, message, confirmLabel = 'Confirm', danger = false, onConfirm }) {
+  openModal(`
+    <div class="modal-header"><h3>${escapeHtml(title)}</h3>
+      <button class="modal-close" onclick="document.getElementById('modalRoot').classList.remove('open')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p style="color:var(--muted);font-size:14px;line-height:1.6;">${escapeHtml(message)}</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="mCancel">Cancel</button>
+      <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" id="mConfirm">${escapeHtml(confirmLabel)}</button>
+    </div>
+  `);
+  $('mCancel').onclick = closeModal;
+  $('mConfirm').onclick = async () => {
+    closeModal();
+    await onConfirm();
+  };
+}
+
+/* ============================================================
+   FIRESTORE DATA LOADING
+============================================================ */
+async function loadProfile(uid) {
+  const snap = await getDoc(doc(db, 'users', uid));
+  if (snap.exists()) return { uid, ...snap.data() };
+  return null;
+}
+
+async function ensureSeedData() {
+  // Best-effort; security rules allow authenticated users to create published content only if rules permit.
+  // We skip seeding published reviewer content here (handled only where permissions exist) so users never fail.
+  // Authoritative reviewer content is embedded in LESSONS/QUIZZES for offline use.
+}
+
+async function loadUserData(uid) {
+  // progress
+  try {
+    const progSnap = await getDocs(collection(db, 'users', uid, 'progress'));
+    state.progress = progSnap.docs.map(d => ({ lessonId: d.id, ...d.data() }));
+  } catch (e) { state.progress = []; }
+  // quiz attempts
+  try {
+    const q = query(collection(db, 'users', uid, 'quizAttempts'), orderBy('completedAt', 'desc'), limit(200));
+    const snap = await getDocs(q);
+    state.quizAttempts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { state.quizAttempts = []; }
+  // bookmarks
+  try {
+    const snap = await getDocs(collection(db, 'users', uid, 'bookmarks'));
+    state.bookmarks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { state.bookmarks = []; }
+  // notes
+  try {
+    const q = query(collection(db, 'users', uid, 'notes'), orderBy('updatedAt', 'desc'));
+    const snap = await getDocs(q);
+    state.notes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { state.notes = []; }
+  // flashcards
+  try {
+    const snap = await getDocs(collection(db, 'users', uid, 'flashcards'));
+    state.flashcards = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { state.flashcards = []; }
+  // study tasks
+  try {
+    const q = query(collection(db, 'users', uid, 'studyTasks'), orderBy('createdAt', 'desc'));
+    const snap = await getDocs(q);
+    state.studyTasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { state.studyTasks = []; }
+}
+
+/* ============================================================
+   PROGRESS / DERIVED STATS
+============================================================ */
+function lessonProgress(lessonId) {
+  return state.progress.find(p => p.lessonId === lessonId);
+}
+function completedCount() { return state.progress.filter(p => p.completed).length; }
+function lastAccessedLessons(limitN = 5) {
+  return state.progress
+    .filter(p => p.lastAccessedAt)
+    .sort((a,b) => {
+      const ta = a.lastAccessedAt?.toDate ? a.lastAccessedAt.toDate().getTime() : 0;
+      const tb = b.lastAccessedAt?.toDate ? b.lastAccessedAt.toDate().getTime() : 0;
+      return tb - ta;
+    }).slice(0, limitN);
+}
+function totalLessons() { return LESSONS.length; }
+function overallProgressPct() { return totalLessons() ? Math.round((completedCount() / totalLessons()) * 100) : 0; }
+function avgQuizScore() {
+  if (!state.quizAttempts.length) return 0;
+  const pcts = state.quizAttempts.map(a => a.totalQuestions ? (a.correctAnswers / a.totalQuestions) * 100 : 0);
+  return Math.round(pcts.reduce((a,b)=>a+b,0) / pcts.length);
+}
+function subjectAccuracy(sid) {
+  const atts = state.quizAttempts.filter(a => a.subjectId === sid);
+  if (!atts.length) return null;
+  const totalQ = atts.reduce((s,a) => s + (a.totalQuestions||0), 0);
+  const totalC = atts.reduce((s,a) => s + (a.correctAnswers||0), 0);
+  return totalQ ? Math.round((totalC / totalQ) * 100) : 0;
+}
+function completedBySubject(sid) {
+  return state.progress.filter(p => p.completed && p.subjectId === sid).length;
+}
+function computeStreak() {
+  const days = new Set();
+  state.progress.forEach(p => { if (p.completedAt?.toDate) days.add(p.completedAt.toDate().toDateString()); });
+  state.quizAttempts.forEach(a => { if (a.completedAt?.toDate) days.add(a.completedAt.toDate().toDateString()); });
+  if (!days.size) return 0;
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today); d.setDate(today.getDate() - i);
+    if (days.has(d.toDateString())) streak++;
+    else if (i === 0) continue;
+    else break;
+  }
+  return streak;
+}
+function totalStudyMinutes() {
+  // approximate from quiz duration + estimated reading time for completed lessons
+  let mins = 0;
+  state.quizAttempts.forEach(a => { mins += Math.round((a.duration || 0) / 60); });
+  state.progress.forEach(p => {
+    if (p.completed) {
+      const lesson = LESSONS.find(l => l.id === p.lessonId);
+      if (lesson) mins += lesson.readMinutes || 0;
+    }
+  });
+  return mins;
+}
+
+/* ============================================================
+   RENDERERS — OVERVIEW
+============================================================ */
+function renderOverview() {
+  const name = state.profile?.fullName || state.user.displayName || 'Learner';
+  $('welcomeName').textContent = name.split(' ')[0];
+  $('welcomeSub').textContent = `You've completed ${completedCount()} of ${totalLessons()} lessons. Keep the momentum going.`;
+
+  const stats = [
+    { icon: 'blue', svg: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>', label: 'Lessons Completed', value: completedCount(), small: `/ ${totalLessons()}` },
+    { icon: 'gold', svg: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>', label: 'Quizzes Taken', value: state.quizAttempts.length },
+    { icon: 'green', svg: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 14l3-3 4 4 5-6"/></svg>', label: 'Average Score', value: avgQuizScore(), small: '%' },
+    { icon: 'red', svg: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>', label: 'Study Time', value: Math.round(totalStudyMinutes()/60), small: ' hrs' },
+    { icon: 'gold', svg: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"/></svg>', label: 'Day Streak', value: computeStreak() }
+  ];
+  $('statGrid').innerHTML = stats.map(s => `
+    <div class="stat-card">
+      <div class="stat-icon ${s.icon}">${s.svg}</div>
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value">${s.value}<small>${s.small||''}</small></div>
+    </div>
+  `).join('');
+
+  // Continue learning
+  const recent = lastAccessedLessons(3);
+  if (!recent.length) {
+    $('continueLearning').innerHTML = `
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+        <h4>Start your first lesson</h4>
+        <p>Pick any subject to open your first reviewer.</p>
+        <button class="btn btn-primary btn-sm" onclick="document.querySelector('[data-view=subjects]').click()">Browse Subjects</button>
+      </div>`;
+  } else {
+    $('continueLearning').innerHTML = recent.map(p => {
+      const lesson = LESSONS.find(l => l.id === p.lessonId);
+      if (!lesson) return '';
+      const subj = subjectById(lesson.subjectId);
+      return `
+        <div class="list-item" onclick="window.__openLesson('${lesson.id}')">
+          <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>
+          <div class="list-body"><strong>${escapeHtml(lesson.title)}</strong><span>${escapeHtml(subj?.title || '')} · ${p.completed ? 'Completed' : 'In progress'}</span></div>
+          <div class="list-meta">${p.completed ? '<span class="badge green">Done</span>' : '<span class="badge blue">Continue</span>'}</div>
+        </div>`;
+    }).join('');
+  }
+
+  // Recent quizzes
+  const recentQ = state.quizAttempts.slice(0, 4);
+  if (!recentQ.length) {
+    $('recentQuizzes').innerHTML = `<div class="empty" style="padding:32px 12px;"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><h4>No attempts yet</h4><p>Take your first quiz to see your scores here.</p><button class="btn btn-gold btn-sm" onclick="document.querySelector('[data-view=quiz]').click()">Go to Quiz Center</button></div>`;
+  } else {
+    $('recentQuizzes').innerHTML = recentQ.map(a => {
+      const pct = a.totalQuestions ? Math.round((a.correctAnswers / a.totalQuestions) * 100) : 0;
+      const subj = subjectById(a.subjectId) || { title: a.subjectId === 'mixed' ? 'Mixed' : a.subjectId };
+      return `
+        <div class="list-item">
+          <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+          <div class="list-body"><strong>${escapeHtml(a.quizTitle || a.quizId)}</strong><span>${escapeHtml(subj?.title || '')} · ${fmtDateTime(a.completedAt)}</span></div>
+          <div class="list-meta"><span class="badge ${pct >= 75 ? 'green' : pct >= 50 ? 'gold' : 'red'}">${pct}%</span></div>
+        </div>`;
+    }).join('');
+  }
+
+  // Overall progress
+  $('overallProgress').innerHTML = `
+    <div class="progress-label"><span>Review Progress</span><strong>${overallProgressPct()}%</strong></div>
+    <div class="progress"><div class="progress-fill gold" style="width:${overallProgressPct()}%"></div></div>
+    <div style="margin-top:18px;" id="subjectProgressSmall"></div>
+  `;
+  const subjBars = SUBJECTS.map(s => {
+    const total = lessonsBySubject(s.id).length;
+    const done = completedBySubject(s.id);
+    const pct = total ? Math.round((done/total)*100) : 0;
+    return `<div style="margin-bottom:12px;">
+      <div class="progress-label"><span>${escapeHtml(s.title)}</span><span>${done}/${total}</span></div>
+      <div class="progress" style="height:6px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+  $('subjectProgressSmall').innerHTML = subjBars;
+
+  // Upcoming tasks
+  const upcoming = state.studyTasks.filter(t => !t.completed).slice(0, 4);
+  if (!upcoming.length) {
+    $('upcomingTasks').innerHTML = `<div class="empty" style="padding:28px 12px;"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><h4>No tasks scheduled</h4><p>Add a study task to stay organized.</p><button class="btn btn-outline btn-sm" onclick="window.__addTask()">Add Task</button></div>`;
+  } else {
+    $('upcomingTasks').innerHTML = upcoming.map(t => `
+      <div class="list-item">
+        <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <div class="list-body"><strong>${escapeHtml(t.title)}</strong><span>${escapeHtml(subjectById(t.subjectId)?.title || 'General')} · ${t.duration||0} min</span></div>
+        <div class="list-meta">${escapeHtml(t.dueDate || '')}</div>
+      </div>`).join('');
+  }
+
+  // Recommended
+  const recs = recommendNextLessons(3);
+  if (!recs.length) {
+    $('recommended').innerHTML = `<div class="empty" style="padding:28px 12px;"><p>You're all caught up. Explore any subject to keep going.</p></div>`;
+  } else {
+    $('recommended').innerHTML = recs.map(lesson => {
+      const subj = subjectById(lesson.subjectId);
+      return `
+        <div class="list-item" onclick="window.__openLesson('${lesson.id}')">
+          <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+          <div class="list-body"><strong>${escapeHtml(lesson.title)}</strong><span>${escapeHtml(subj?.title || '')}</span></div>
+          <div class="list-meta"><span class="badge gold">Suggested</span></div>
+        </div>`;
+    }).join('');
+  }
+}
+
+function recommendNextLessons(n = 3) {
+  // Prioritize subject with lowest accuracy among attempted quizzes
+  const accs = SUBJECTS.map(s => ({ sid: s.id, acc: subjectAccuracy(s.id) })).filter(x => x.acc !== null);
+  accs.sort((a,b) => a.acc - b.acc);
+  const prioritySubject = accs[0]?.sid;
+  const pending = LESSONS.filter(l => !lessonProgress(l.id)?.completed);
+  pending.sort((a,b) => {
+    const aP = a.subjectId === prioritySubject ? 0 : 1;
+    const bP = b.subjectId === prioritySubject ? 0 : 1;
+    return aP - bP;
+  });
+  return pending.slice(0, n);
+}
+
+/* ============================================================
+   SUBJECTS VIEW
+============================================================ */
+function renderSubjects() {
+  $('subjectCards').innerHTML = SUBJECTS.map(s => {
+    const lessons = lessonsBySubject(s.id);
+    const done = completedBySubject(s.id);
+    const pct = lessons.length ? Math.round((done/lessons.length)*100) : 0;
+    const qzCount = QUIZZES.filter(q => q.subjectId === s.id).length;
+    return `
+      <div class="subject-card" onclick="window.__openSubject('${s.id}')">
+        <div class="subject-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>
+        <h3>${escapeHtml(s.title)}</h3>
+        <p>${escapeHtml(s.description)}</p>
+        <div class="subject-progress-row"><span>${done}/${lessons.length} lessons</span><span>${qzCount} quizzes</span></div>
+        <div class="progress" style="height:6px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>`;
+  }).join('');
+}
+
+window.__openSubject = function(sid) {
+  const s = subjectById(sid);
+  const lessons = lessonsBySubject(sid);
+  const quizzes = QUIZZES.filter(q => q.subjectId === sid);
+  const detail = $('subjectDetail');
+  detail.style.display = 'block';
+  detail.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+        <div>
+          <h3 style="font-size:20px;color:var(--charcoal);margin-bottom:4px;">${escapeHtml(s.title)}</h3>
+          <p style="font-size:13px;color:var(--muted);">${escapeHtml(s.description)}</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('subjectDetail').style.display='none'">Close</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="card-title">Lessons</div>
+          ${lessons.map(l => {
+            const p = lessonProgress(l.id);
+            return `<div class="list-item" onclick="window.__openLesson('${l.id}')">
+              <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>
+              <div class="list-body"><strong>${escapeHtml(l.title)}</strong><span>${l.readMinutes} min · ${p?.completed ? 'Completed' : 'Not started'}</span></div>
+              <div class="list-meta">${p?.completed ? '<span class="badge green">Done</span>' : ''}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div>
+          <div class="card-title">Quizzes</div>
+          ${quizzes.length ? quizzes.map(q => `
+            <div class="list-item" onclick="window.__startQuiz('${q.id}')">
+              <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+              <div class="list-body"><strong>${escapeHtml(q.title)}</strong><span>${q.questions.length} items · ${Math.round(q.timeLimit/60)} min</span></div>
+              <div class="list-meta"><span class="badge blue">Start</span></div>
+            </div>`).join('') : '<p style="color:var(--muted);font-size:13px;">No quizzes yet for this subject.</p>'}
+        </div>
+      </div>
+    </div>`;
+  detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+/* ============================================================
+   LESSON READER
+============================================================ */
+window.__openLesson = async function(lessonId) {
+  const lesson = LESSONS.find(l => l.id === lessonId);
+  if (!lesson) return;
+  state.readerLesson = lesson;
+  switchView('reader');
+  const s = subjectById(lesson.subjectId);
+  const siblings = lessonsBySubject(lesson.subjectId);
+  const idx = siblings.findIndex(l => l.id === lesson.id);
+  const prev = siblings[idx - 1];
+  const next = siblings[idx + 1];
+  const p = lessonProgress(lesson.id);
+  const progressPct = p?.completed ? 100 : 35;
+
+  // Record access
+  try {
+    await setDoc(doc(db, 'users', state.user.uid, 'progress', lesson.id), {
+      lessonId: lesson.id, subjectId: lesson.subjectId, completed: p?.completed || false,
+      completedAt: p?.completedAt || null, lastAccessedAt: serverTimestamp()
+    }, { merge: true });
+    const i = state.progress.findIndex(x => x.lessonId === lesson.id);
+    if (i >= 0) state.progress[i].lastAccessedAt = Timestamp.now();
+    else state.progress.push({ lessonId: lesson.id, subjectId: lesson.subjectId, completed: false, lastAccessedAt: Timestamp.now() });
+  } catch (e) { /* ignore */ }
+
+  const url = new URL(location); url.searchParams.set('lesson', lesson.id);
+  history.replaceState({}, '', url);
+
+  $('readerView').innerHTML = `
+    <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+      <div><button class="btn btn-outline btn-sm" onclick="window.__backFromReader()">← Back</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" id="fontDec">A−</button>
+        <button class="btn btn-outline btn-sm" id="fontInc">A+</button>
+        <button class="btn btn-outline btn-sm" id="toggleReaderTheme">Theme</button>
+      </div>
+    </div>
+    <div class="lesson-layout">
+      <div class="lesson-nav">
+        <h4>${escapeHtml(s.title)}</h4>
+        ${siblings.map(l => {
+          const lp = lessonProgress(l.id);
+          return `<div class="lesson-nav-item ${l.id === lesson.id ? 'active' : ''}" onclick="window.__openLesson('${l.id}')">
+            <span class="check ${lp?.completed ? 'done' : ''}"></span>
+            <span>${escapeHtml(l.title)}</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="reader">
+        <div class="reader-toolbar">
+          <div class="reader-progress">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            ${lesson.readMinutes} min read
+          </div>
+          <div class="spacer"></div>
+          <button class="btn btn-outline btn-sm" id="bookmarkBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+            ${state.bookmarks.find(b => b.itemId === lesson.id && b.itemType === 'lesson') ? 'Bookmarked' : 'Bookmark'}
+          </button>
+          <button class="btn btn-outline btn-sm" id="noteBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+            Add Note
+          </button>
+        </div>
+        <h1 class="lesson-title">${escapeHtml(lesson.title)}</h1>
+        <div class="lesson-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>${escapeHtml(s.title)}</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>${lesson.readMinutes} min</span>
+          <span>${p?.completed ? '<span class="badge green">Completed</span>' : '<span class="badge gold">In progress</span>'}</span>
+        </div>
+        <div class="lesson-content">
+          <div class="objectives">
+            <h4>Learning Objectives</h4>
+            <ul>${lesson.objectives.map(o => `<li>${escapeHtml(o)}</li>`).join('')}</ul>
+          </div>
+          ${lesson.content}
+          <div class="summary">
+            <h4>Key Points</h4>
+            <ul>${lesson.keyPoints.map(k => `<li>${escapeHtml(k)}</li>`).join('')}</ul>
+          </div>
+          <div class="summary" style="margin-top:14px;">
+            <h4>References</h4>
+            <ul>${lesson.references.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>
+          </div>
+        </div>
+        <div class="lesson-footer">
+          <button class="btn btn-outline" ${prev ? '' : 'disabled'} onclick="${prev ? `window.__openLesson('${prev.id}')` : ''}">← Previous Lesson</button>
+          <button class="btn ${p?.completed ? 'btn-outline' : 'btn-gold'}" id="markComplete">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            ${p?.completed ? 'Mark as Incomplete' : 'Mark as Completed'}
+          </button>
+          <button class="btn btn-outline" ${next ? '' : 'disabled'} onclick="${next ? `window.__openLesson('${next.id}')` : ''}">Next Lesson →</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Attach handlers
+  $('markComplete').onclick = async () => {
+    const lp = lessonProgress(lesson.id);
+    const nowComplete = !lp?.completed;
+    try {
+      await setDoc(doc(db, 'users', state.user.uid, 'progress', lesson.id), {
+        lessonId: lesson.id, subjectId: lesson.subjectId, completed: nowComplete,
+        completedAt: nowComplete ? serverTimestamp() : null, lastAccessedAt: serverTimestamp()
+      }, { merge: true });
+      const i = state.progress.findIndex(x => x.lessonId === lesson.id);
+      if (i >= 0) { state.progress[i].completed = nowComplete; state.progress[i].completedAt = nowComplete ? Timestamp.now() : null; }
+      else state.progress.push({ lessonId: lesson.id, subjectId: lesson.subjectId, completed: nowComplete, completedAt: Timestamp.now() });
+      showToast('success', nowComplete ? 'Lesson completed' : 'Lesson reopened', nowComplete ? 'Progress saved to your account.' : 'You can revisit this lesson anytime.');
+      renderOverview();
+      window.__openLesson(lesson.id);
+    } catch (e) { showToast('error', 'Save failed', e.message); }
+  };
+
+  $('bookmarkBtn').onclick = async () => {
+    const existing = state.bookmarks.find(b => b.itemId === lesson.id && b.itemType === 'lesson');
+    try {
+      if (existing) {
+        await deleteDoc(doc(db, 'users', state.user.uid, 'bookmarks', existing.id));
+        state.bookmarks = state.bookmarks.filter(b => b.id !== existing.id);
+        showToast('info', 'Bookmark removed', 'This lesson is no longer bookmarked.');
+      } else {
+        const ref = await addDoc(collection(db, 'users', state.user.uid, 'bookmarks'), {
+          itemId: lesson.id, itemType: 'lesson', subjectId: lesson.subjectId, title: lesson.title, createdAt: serverTimestamp()
+        });
+        state.bookmarks.push({ id: ref.id, itemId: lesson.id, itemType: 'lesson', subjectId: lesson.subjectId, title: lesson.title, createdAt: Timestamp.now() });
+        showToast('success', 'Bookmarked', 'Saved to your bookmarks.');
+      }
+      $('bookmarkBtn').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg> ${state.bookmarks.find(b => b.itemId === lesson.id && b.itemType === 'lesson') ? 'Bookmarked' : 'Bookmark'}`;
+    } catch (e) { showToast('error', 'Bookmark failed', e.message); }
+  };
+
+  $('noteBtn').onclick = () => openNoteEditor(null, lesson.subjectId, lesson.id);
+
+  $('fontDec').onclick = () => adjustReaderFont(-2);
+  $('fontInc').onclick = () => adjustReaderFont(2);
+  $('toggleReaderTheme').onclick = () => {
+    document.body.classList.toggle('dark');
+    saveTheme();
+  };
+  adjustReaderFont(0);
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+function adjustReaderFont(delta) {
+  const cur = parseInt(localStorage.getItem('readerFont') || '16', 10);
+  const next = Math.min(24, Math.max(12, cur + delta));
+  localStorage.setItem('readerFont', String(next));
+  document.documentElement.style.setProperty('--reader-font', next + 'px');
+}
+adjustReaderFont(0);
+
+window.__backFromReader = function() {
+  const url = new URL(location); url.searchParams.delete('lesson');
+  history.replaceState({}, '', url);
+  switchView(state.currentView === 'reader' ? 'subjects' : state.currentView);
+};
+
+/* ============================================================
+   LIBRARY
+============================================================ */
+function renderLibrary() {
+  document.querySelectorAll('[data-libtab]').forEach(b => {
+    b.className = b.dataset.libtab === state.libraryTab ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-outline';
+  });
+  const el = $('libraryContent');
+  if (state.libraryTab === 'completed') {
+    const completed = state.progress.filter(p => p.completed);
+    if (!completed.length) {
+      el.innerHTML = emptyState('No completed lessons yet', 'Mark lessons as completed to build your library.');
+      return;
+    }
+    el.innerHTML = `<div class="card"><div class="card-title">Completed Lessons (${completed.length})</div>
+      ${completed.map(p => {
+        const l = LESSONS.find(x => x.id === p.lessonId);
+        if (!l) return '';
+        const s = subjectById(l.subjectId);
+        return `<div class="list-item" onclick="window.__openLesson('${l.id}')">
+          <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>
+          <div class="list-body"><strong>${escapeHtml(l.title)}</strong><span>${escapeHtml(s.title)} · Completed ${fmtDate(p.completedAt)}</span></div>
+          <div class="list-meta"><span class="badge green">Review</span></div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  } else if (state.libraryTab === 'history') {
+    const recent = lastAccessedLessons(30);
+    if (!recent.length) return el.innerHTML = emptyState('No history yet', 'Lessons you open will appear here.');
+    el.innerHTML = `<div class="card"><div class="card-title">Recently Reviewed</div>
+      ${recent.map(p => {
+        const l = LESSONS.find(x => x.id === p.lessonId);
+        if (!l) return '';
+        const s = subjectById(l.subjectId);
+        return `<div class="list-item" onclick="window.__openLesson('${l.id}')">
+          <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+          <div class="list-body"><strong>${escapeHtml(l.title)}</strong><span>${escapeHtml(s.title)} · ${fmtDateTime(p.lastAccessedAt)}</span></div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  } else if (state.libraryTab === 'concepts') {
+    // For now concepts = bookmarks of type 'concept' + keypoints of completed lessons
+    const completed = state.progress.filter(p => p.completed);
+    const concepts = completed.flatMap(p => {
+      const l = LESSONS.find(x => x.id === p.lessonId);
+      return l ? l.keyPoints.map(k => ({ lesson: l, k })) : [];
+    });
+    if (!concepts.length) return el.innerHTML = emptyState('No saved concepts', 'Complete lessons to collect key concepts here.');
+    el.innerHTML = `<div class="card"><div class="card-title">Important Concepts (${concepts.length})</div>
+      ${concepts.slice(0, 50).map(c => `
+        <div class="list-item">
+          <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+          <div class="list-body"><strong>${escapeHtml(c.k)}</strong><span>${escapeHtml(c.lesson.title)}</span></div>
+          <div class="list-meta"><button class="btn btn-sm btn-outline" onclick="window.__openLesson('${c.lesson.id}')">Open</button></div>
+        </div>`).join('')}
+    </div>`;
+  }
+}
+
+function emptyState(title, msg) {
+  return `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15c.5-1 1.5-2 3-2s2.5 1 3 2"/></svg><h4>${escapeHtml(title)}</h4><p>${escapeHtml(msg)}</p></div>`;
+}
+
+document.querySelectorAll('[data-libtab]').forEach(b => {
+  b.addEventListener('click', () => { state.libraryTab = b.dataset.libtab; renderLibrary(); });
+});
+
+/* ============================================================
+   FLASHCARDS
+============================================================ */
+function renderFlashcards() {
+  const filter = $('flashcardSubjectFilter').value || 'all';
+  const all = [...DEFAULT_FLASHCARDS.map(f => ({ ...f, mastery: 'new' })), ...state.flashcards];
+  const filtered = filter === 'all' ? all : all.filter(f => f.subjectId === filter);
+  state.flashcardDeck = filtered;
+  state.flashcardIndex = Math.min(state.flashcardIndex, Math.max(0, filtered.length - 1));
+  renderFlashcard();
+}
+function renderFlashcard() {
+  const card = state.flashcardDeck[state.flashcardIndex];
+  $('fcCounter').textContent = `${state.flashcardDeck.length ? state.flashcardIndex + 1 : 0} / ${state.flashcardDeck.length}`;
+  if (!card) {
+    $('fcFront').textContent = 'No flashcards';
+    $('fcBack').textContent = 'Add a new card or change the filter.';
+    $('fcFrontTag').textContent = 'EMPTY';
+    return;
+  }
+  $('flashcard').classList.remove('flipped');
+  $('fcFront').textContent = card.question;
+  $('fcBack').textContent = card.answer;
+  $('fcFrontTag').textContent = subjectById(card.subjectId)?.title || 'General';
+  $('fcBackTag').textContent = 'ANSWER';
+}
+$('flashcard').addEventListener('click', () => $('flashcard').classList.toggle('flipped'));
+$('fcPrev').onclick = () => { if (state.flashcardDeck.length) { state.flashcardIndex = (state.flashcardIndex - 1 + state.flashcardDeck.length) % state.flashcardDeck.length; renderFlashcard(); } };
+$('fcNext').onclick = () => { if (state.flashcardDeck.length) { state.flashcardIndex = (state.flashcardIndex + 1) % state.flashcardDeck.length; renderFlashcard(); } };
+$('shuffleCards').onclick = () => {
+  state.flashcardDeck.sort(() => Math.random() - 0.5);
+  state.flashcardIndex = 0;
+  renderFlashcard();
+  showToast('info', 'Deck shuffled', 'Cards are in a new order.');
+};
+$('fcKnow').onclick = async () => {
+  const card = state.flashcardDeck[state.flashcardIndex];
+  if (!card) return;
+  await upsertFlashcardMastery(card, 'known');
+  $('fcNext').click();
+};
+$('fcNeedReview').onclick = async () => {
+  const card = state.flashcardDeck[state.flashcardIndex];
+  if (!card) return;
+  await upsertFlashcardMastery(card, 'review');
+  $('fcNext').click();
+};
+async function upsertFlashcardMastery(card, status) {
+  try {
+    if (card.id && !card.id.startsWith('fc-')) {
+      await updateDoc(doc(db, 'users', state.user.uid, 'flashcards', card.id), { masteryStatus: status, updatedAt: serverTimestamp() });
+      const i = state.flashcards.findIndex(f => f.id === card.id);
+      if (i >= 0) state.flashcards[i].masteryStatus = status;
+    } else {
+      // Creating a personal copy
+      const ref = await addDoc(collection(db, 'users', state.user.uid, 'flashcards'), {
+        question: card.question, answer: card.answer, subjectId: card.subjectId, masteryStatus: status, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      state.flashcards.push({ id: ref.id, question: card.question, answer: card.answer, subjectId: card.subjectId, masteryStatus: status, createdAt: Timestamp.now() });
+    }
+  } catch (e) { /* ignore */ }
+}
+
+$('addFlashcardBtn').onclick = () => {
+  openModal(`
+    <div class="modal-header"><h3>New Flashcard</h3>
+      <button class="modal-close" onclick="document.getElementById('modalRoot').classList.remove('open')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group"><label>Question / Term</label><textarea id="fcQ" placeholder="Enter a question or term..."></textarea></div>
+    <div class="form-group"><label>Answer</label><textarea id="fcA" placeholder="Enter the answer or definition..."></textarea></div>
+    <div class="form-group"><label>Subject</label><select id="fcS">${SUBJECTS.map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('')}</select></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="document.getElementById('modalRoot').classList.remove('open')">Cancel</button><button class="btn btn-gold" id="fcSave">Save Card</button></div>
+  `);
+  $('fcSave').onclick = async () => {
+    const q = $('fcQ').value.trim();
+    const a = $('fcA').value.trim();
+    const s = $('fcS').value;
+    if (!q || !a) { showToast('error', 'Missing fields', 'Both question and answer are required.'); return; }
+    try {
+      const ref = await addDoc(collection(db, 'users', state.user.uid, 'flashcards'), {
+        question: q, answer: a, subjectId: s, masteryStatus: 'new', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      state.flashcards.push({ id: ref.id, question: q, answer: a, subjectId: s, masteryStatus: 'new', createdAt: Timestamp.now() });
+      closeModal();
+      renderFlashcards();
+      showToast('success', 'Card added', 'Your new flashcard is ready.');
+    } catch (e) { showToast('error', 'Save failed', e.message); }
+  };
+};
+
+/* ============================================================
+   NOTES
+============================================================ */
+function renderNotes() {
+  const filter = $('noteSubjectFilter').value || 'all';
+  const filtered = filter === 'all' ? state.notes : state.notes.filter(n => n.subjectId === filter);
+  $('notesGrid').innerHTML = filtered.length ? filtered.map(n => `
+    <div class="note-card">
+      <div class="note-actions">
+        <button onclick="event.stopPropagation();window.__editNote('${n.id}')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        <button onclick="event.stopPropagation();window.__deleteNote('${n.id}')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6"/></svg></button>
+      </div>
+      <h4>${escapeHtml(n.title || 'Untitled')}</h4>
+      <p>${escapeHtml((n.content || '').substring(0, 140))}</p>
+      <div class="note-meta"><span>${escapeHtml(subjectById(n.subjectId)?.title || 'General')}</span><span>${fmtDate(n.updatedAt)}</span></div>
+    </div>
+  `).join('') : emptyState('No notes yet', 'Create your first note to organize your review.');
+}
+$('noteSubjectFilter').addEventListener('change', renderNotes);
+
+$('addNoteBtn').onclick = () => openNoteEditor(null);
+function openNoteEditor(noteId, presetSubject, presetLesson) {
+  const note = noteId ? state.notes.find(n => n.id === noteId) : null;
+  openModal(`
+    <div class="modal-header"><h3>${note ? 'Edit Note' : 'New Note'}</h3>
+      <button class="modal-close" onclick="document.getElementById('modalRoot').classList.remove('open')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group"><label>Title</label><input type="text" id="noteTitle" value="${note ? escapeHtml(note.title) : ''}" placeholder="Note title..." /></div>
+    <div class="form-group"><label>Content</label><textarea id="noteContent" rows="6" placeholder="Write your notes here...">${note ? escapeHtml(note.content) : ''}</textarea></div>
+    <div class="form-group"><label>Subject</label><select id="noteSubject">${SUBJECTS.map(s => `<option value="${s.id}" ${(note?.subjectId || presetSubject) === s.id ? 'selected' : ''}>${escapeHtml(s.title)}</option>`).join('')}</select></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="document.getElementById('modalRoot').classList.remove('open')">Cancel</button><button class="btn btn-gold" id="noteSave">${note ? 'Save' : 'Create'}</button></div>
+  `);
+  $('noteSave').onclick = async () => {
+    const title = $('noteTitle').value.trim();
+    const content = $('noteContent').value.trim();
+    const subjectId = $('noteSubject').value;
+    if (!title) { showToast('error', 'Missing title', 'Please add a title.'); return; }
+    try {
+      if (note) {
+        await updateDoc(doc(db, 'users', state.user.uid, 'notes', note.id), { title, content, subjectId, lessonId: note.lessonId || null, updatedAt: serverTimestamp() });
+        const i = state.notes.findIndex(n => n.id === note.id);
+        if (i >= 0) Object.assign(state.notes[i], { title, content, subjectId, updatedAt: Timestamp.now() });
+      } else {
+        const ref = await addDoc(collection(db, 'users', state.user.uid, 'notes'), {
+          title, content, subjectId, lessonId: presetLesson || null, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+        });
+        state.notes.unshift({ id: ref.id, title, content, subjectId, lessonId: presetLesson || null, createdAt: Timestamp.now(), updatedAt: Timestamp.now() });
+      }
+      closeModal();
+      renderNotes();
+      showToast('success', note ? 'Note updated' : 'Note created', 'Saved to your library.');
+    } catch (e) { showToast('error', 'Save failed', e.message); }
+  };
+}
+window.__editNote = (id) => openNoteEditor(id);
+window.__deleteNote = (id) => {
+  confirmModal({ title: 'Delete note', message: 'This action cannot be undone. Delete this note?', confirmLabel: 'Delete', danger: true, onConfirm: async () => {
+    try { await deleteDoc(doc(db, 'users', state.user.uid, 'notes', id)); state.notes = state.notes.filter(n => n.id !== id); renderNotes(); showToast('success', 'Note deleted', ''); }
+    catch (e) { showToast('error', 'Delete failed', e.message); }
+  }});
+};
+
+/* ============================================================
+   BOOKMARKS
+============================================================ */
+function renderBookmarks() {
+  if (!state.bookmarks.length) {
+    $('bookmarksContent').innerHTML = emptyState('No bookmarks yet', 'Bookmark lessons or resources to save them here.');
+    return;
+  }
+  $('bookmarksContent').innerHTML = `<div class="card"><div class="card-title">Bookmarked Items (${state.bookmarks.length})</div>
+    ${state.bookmarks.map(b => `
+      <div class="list-item" onclick="window.__openBookmark('${b.id}')">
+        <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></div>
+        <div class="list-body"><strong>${escapeHtml(b.title || b.itemId)}</strong><span>${escapeHtml(b.itemType)} · ${escapeHtml(subjectById(b.subjectId)?.title || '')}</span></div>
+        <div class="list-meta"><button class="btn btn-sm btn-outline" onclick="event.stopPropagation();window.__removeBookmark('${b.id}')">Remove</button></div>
+      </div>`).join('')}
+  </div>`;
+}
+window.__openBookmark = (id) => {
+  const b = state.bookmarks.find(x => x.id === id);
+  if (b?.itemType === 'lesson') window.__openLesson(b.itemId);
+  else if (b?.url) window.open(b.url, '_blank');
+};
+window.__removeBookmark = (id) => {
+  confirmModal({ title: 'Remove bookmark', message: 'Remove this item from your bookmarks?', confirmLabel: 'Remove', danger: true, onConfirm: async () => {
+    try { await deleteDoc(doc(db, 'users', state.user.uid, 'bookmarks', id)); state.bookmarks = state.bookmarks.filter(b => b.id !== id); renderBookmarks(); showToast('success', 'Bookmark removed', ''); }
+    catch (e) { showToast('error', 'Remove failed', e.message); }
+  }});
+};
+
+/* ============================================================
+   QUIZ CENTER
+============================================================ */
+function renderQuizHome() {
+  $('quizHome').style.display = 'block';
+  $('quizRunner').style.display = 'none';
+  $('quizResults').style.display = 'none';
+  const bySubject = {};
+  QUIZZES.forEach(q => { if (!bySubject[q.subjectId]) bySubject[q.subjectId] = []; bySubject[q.subjectId].push(q); });
+  $('quizHome').innerHTML = `
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title">Quiz History</div>
+      ${state.quizAttempts.length ? state.quizAttempts.slice(0, 5).map(a => {
+        const pct = a.totalQuestions ? Math.round((a.correctAnswers/a.totalQuestions)*100) : 0;
+        return `<div class="list-item">
+          <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+          <div class="list-body"><strong>${escapeHtml(a.quizTitle || a.quizId)}</strong><span>${fmtDateTime(a.completedAt)}</span></div>
+          <div class="list-meta"><span class="badge ${pct>=75?'green':pct>=50?'gold':'red'}">${pct}%</span></div>
+        </div>`;
+      }).join('') : `<p style="color:var(--muted);font-size:13px;">No quiz attempts yet.</p>`}
+    </div>
+    ${SUBJECTS.map(s => {
+      const quizzes = bySubject[s.id] || [];
+      if (!quizzes.length) return '';
+      return `<div class="card" style="margin-bottom:20px;">
+        <div class="card-title">${escapeHtml(s.title)}</div>
+        ${quizzes.map(q => `
+          <div class="list-item" onclick="window.__startQuiz('${q.id}')">
+            <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+            <div class="list-body"><strong>${escapeHtml(q.title)}</strong><span>${q.questions.length} items · ${Math.round(q.timeLimit/60)} min · ${escapeHtml(q.category)}</span></div>
+            <div class="list-meta"><span class="badge blue">Start</span></div>
+          </div>`).join('')}
+      </div>`;
+    }).join('')}
+  `;
+}
+
+window.__startQuiz = function(quizId) {
+  const q = quizById(quizId);
+  if (!q) return;
+  state.quiz = { quiz: q, answers: {}, flagged: new Set(), current: 0, startTime: Date.now(), timer: null, remaining: q.timeLimit };
+  $('quizHome').style.display = 'none';
+  $('quizRunner').style.display = 'block';
+  $('quizResults').style.display = 'none';
+  renderQuizQuestion();
+  startTimer('quiz');
+};
+
+function renderQuizQuestion() {
+  const st = state.quiz;
+  const q = st.quiz.questions[st.current];
+  const total = st.quiz.questions.length;
+  $('quizRunner').innerHTML = `
+    <div class="quiz-header">
+      <div>
+        <div style="font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">${escapeHtml(st.quiz.title)}</div>
+        <div style="font-size:16px;font-weight:700;">Question ${st.current+1} of ${total}</div>
+      </div>
+      <div class="quiz-timer" id="quizTimerBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <span id="quizTimer">${fmtDuration(st.remaining)}</span>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="window.__abandonQuiz()">Exit</button>
+    </div>
+    <div class="quiz-layout">
+      <div class="question-card">
+        <div class="q-number">Question ${st.current+1}</div>
+        <div class="q-text">${escapeHtml(q.q)}</div>
+        <div class="choices">
+          ${q.choices.map((c, i) => `
+            <div class="choice ${st.answers[st.current] === i ? 'selected' : ''}" onclick="window.__selectChoice(${i})">
+              <div class="choice-letter">${String.fromCharCode(65+i)}</div>
+              <div class="choice-text">${escapeHtml(c)}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:24px;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="window.__prevQuestion()" ${st.current===0?'disabled':''}>← Previous</button>
+          <button class="btn btn-outline" onclick="window.__flagQuestion()">${st.flagged.has(st.current) ? 'Unflag' : 'Flag for review'}</button>
+          ${st.current === total-1
+            ? `<button class="btn btn-gold" onclick="window.__submitQuiz()">Submit Examination</button>`
+            : `<button class="btn btn-primary" onclick="window.__nextQuestion()">Next →</button>`}
+        </div>
+      </div>
+      <div class="q-nav-panel">
+        <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:700;margin-bottom:10px;">Navigator</div>
+        <div class="q-nav-grid">
+          ${st.quiz.questions.map((_, i) => `
+            <div class="q-dot ${st.answers[i] !== undefined ? 'answered' : ''} ${st.flagged.has(i) ? 'flagged' : ''} ${i===st.current?'current':''}" onclick="window.__jumpQuestion(${i})">${i+1}</div>
+          `).join('')}
+        </div>
+        <div class="q-legend">
+          <span><i style="background:var(--royal);"></i>Answered</span>
+          <span><i style="background:var(--warn);"></i>Flagged</span>
+          <span><i style="background:var(--light-gray);"></i>Unanswered</span>
+        </div>
+        <button class="btn btn-primary btn-block btn-sm" style="margin-top:16px;" onclick="window.__submitQuiz()">Submit</button>
+      </div>
+    </div>
+  `;
+}
+
+function startTimer(kind) {
+  const st = kind === 'quiz' ? state.quiz : state.exam;
+  if (!st) return;
+  if (st.timer) clearInterval(st.timer);
+  st.timer = setInterval(() => {
+    st.remaining--;
+    const boxId = kind === 'quiz' ? 'quizTimer' : 'examTimer';
+    const wrapId = kind === 'quiz' ? 'quizTimerBox' : 'examTimerBox';
+    const t = document.getElementById(boxId);
+    const w = document.getElementById(wrapId);
+    if (t) t.textContent = fmtDuration(st.remaining);
+    if (w && st.remaining <= 60) w.classList.add('warn');
+    if (st.remaining <= 0) {
+      clearInterval(st.timer);
+      if (kind === 'quiz') window.__submitQuiz(true);
+      else window.__submitExam(true);
+    }
+  }, 1000);
+}
+
+window.__selectChoice = (i) => { state.quiz.answers[state.quiz.current] = i; renderQuizQuestion(); };
+window.__nextQuestion = () => { if (state.quiz.current < state.quiz.questions.length-1) { state.quiz.current++; renderQuizQuestion(); } };
+window.__prevQuestion = () => { if (state.quiz.current > 0) { state.quiz.current--; renderQuizQuestion(); } };
+window.__jumpQuestion = (i) => { state.quiz.current = i; renderQuizQuestion(); };
+window.__flagQuestion = () => { const c = state.quiz.current; if (state.quiz.flagged.has(c)) state.quiz.flagged.delete(c); else state.quiz.flagged.add(c); renderQuizQuestion(); };
+window.__abandonQuiz = () => {
+  confirmModal({ title: 'Exit quiz?', message: 'Your answers will not be saved.', confirmLabel: 'Exit', danger: true, onConfirm: () => {
+    if (state.quiz?.timer) clearInterval(state.quiz.timer);
+    state.quiz = null;
+    renderQuizHome();
+  }});
+};
+
+window.__submitQuiz = async (auto = false) => {
+  const st = state.quiz;
+  if (!st) return;
+  const unanswered = st.quiz.questions.filter((_, i) => st.answers[i] === undefined).length;
+  if (!auto && unanswered > 0) {
+    confirmModal({ title: 'Submit now?', message: `You have ${unanswered} unanswered question(s). Submit anyway?`, confirmLabel: 'Submit', onConfirm: () => window.__submitQuiz(true) });
+    return;
+  }
+  if (st.timer) clearInterval(st.timer);
+  const questions = st.quiz.questions;
+  let correct = 0, incorrect = 0, unansweredN = 0;
+  const answers = questions.map((q, i) => {
+    const selected = st.answers[i];
+    let isCorrect = false;
+    if (selected === undefined) unansweredN++;
+    else if (selected === q.correct) { correct++; isCorrect = true; }
+    else incorrect++;
+    return { index: i, selected: selected ?? -1, correct: q.correct, isCorrect };
+  });
+  const duration = Math.round((Date.now() - st.startTime) / 1000);
+  const pct = Math.round((correct / questions.length) * 100);
+  const passed = pct >= 75;
+
+  // Save attempt
+  try {
+    await addDoc(collection(db, 'users', state.user.uid, 'quizAttempts'), {
+      quizId: st.quiz.id, quizTitle: st.quiz.title, subjectId: st.quiz.subjectId,
+      score: pct, totalQuestions: questions.length, correctAnswers: correct, incorrectAnswers: incorrect,
+      unanswered: unansweredN, answers, duration, completedAt: serverTimestamp()
+    });
+    // Reload attempts
+    const q = query(collection(db, 'users', state.user.uid, 'quizAttempts'), orderBy('completedAt', 'desc'), limit(200));
+    const snap = await getDocs(q);
+    state.quizAttempts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { showToast('error', 'Save failed', e.message); }
+
+  state.quiz = null;
+  $('quizRunner').style.display = 'none';
+  $('quizResults').style.display = 'block';
+  renderQuizResults({ quiz: { title: st.quiz.title }, correct, incorrect, unansweredN, pct, passed, duration, questions, answers });
+  renderOverview();
+};
+
+function renderQuizResults(r) {
+  $('quizResults').innerHTML = `
+    <div class="result-hero">
+      <div class="result-score ${r.passed ? 'pass' : 'fail'}">${r.pct}%</div>
+      <div class="result-sub">${r.passed ? 'Passing benchmark reached (75%)' : 'Below passing benchmark (75%)'} — ${escapeHtml(r.quiz.title)}</div>
+      <div class="result-stats">
+        <div class="result-stat"><div class="n" style="color:var(--charcoal);">${r.questions.length}</div><div class="l">Total</div></div>
+        <div class="result-stat"><div class="n" style="color:var(--success);">${r.correct}</div><div class="l">Correct</div></div>
+        <div class="result-stat"><div class="n" style="color:var(--danger);">${r.incorrect}</div><div class="l">Incorrect</div></div>
+        <div class="result-stat"><div class="n" style="color:var(--muted);">${r.unansweredN}</div><div class="l">Unanswered</div></div>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:16px;">Time used: ${fmtDuration(r.duration)}</div>
+      <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="window.__reviewQuizResults()">Review Answers</button>
+        <button class="btn btn-primary" onclick="window.__backToQuizHome()">Back to Quiz Center</button>
+      </div>
+    </div>
+    <div id="reviewContainer"></div>
+  `;
+  // Store for review
+  window.__lastQuizResult = r;
+}
+window.__reviewQuizResults = () => {
+  const r = window.__lastQuizResult;
+  if (!r) return;
+  $('reviewContainer').innerHTML = r.questions.map((q, i) => {
+    const a = r.answers[i];
+    const selected = a.selected;
+    return `
+      <div class="review-item">
+        <div class="q-number">Question ${i+1} · ${a.isCorrect ? '<span class="badge green">Correct</span>' : selected === -1 ? '<span class="badge gray">Unanswered</span>' : '<span class="badge red">Incorrect</span>'}</div>
+        <div class="q-text" style="margin:8px 0 14px;font-size:15px;">${escapeHtml(q.q)}</div>
+        <div class="choices">
+          ${q.choices.map((c, ci) => {
+            let cls = '';
+            if (ci === q.correct) cls = 'correct';
+            else if (ci === selected) cls = 'incorrect';
+            return `<div class="choice ${cls}">
+              <div class="choice-letter">${String.fromCharCode(65+ci)}</div>
+              <div class="choice-text">${escapeHtml(c)}${ci === q.correct ? ' <strong style="color:var(--success);">(Correct)</strong>' : ''}${ci === selected && ci !== q.correct ? ' <strong style="color:var(--danger);">(Your answer)</strong>' : ''}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="explanation-box ${a.isCorrect ? '' : 'wrong'}">
+          <strong>Explanation:</strong> ${escapeHtml(q.explanation)}
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('reviewContainer').scrollIntoView({ behavior: 'smooth' });
+};
+window.__backToQuizHome = () => { renderQuizHome(); };
+
+/* ============================================================
+   EXAM
+============================================================ */
+function renderExamHome() {
+  $('examHome').style.display = 'block';
+  $('examRunner').style.display = 'none';
+  $('examResults').style.display = 'none';
+  $('examHome').innerHTML = `<div class="card">
+    <div class="card-title">Mock Examinations</div>
+    ${MOCK_EXAMS.map(e => `
+      <div class="list-item" onclick="window.__startExam('${e.id}')">
+        <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <div class="list-body"><strong>${escapeHtml(e.title)}</strong><span>${e.questions.length} items · ${Math.round(e.timeLimit/60)} min · ${escapeHtml(e.category)}</span></div>
+        <div class="list-meta"><span class="badge gold">Start</span></div>
+      </div>`).join('')}
+  </div>`;
+}
+
+window.__startExam = (examId) => {
+  const e = examById(examId);
+  if (!e) return;
+  state.exam = { exam: e, answers: {}, current: 0, startTime: Date.now(), timer: null, remaining: e.timeLimit };
+  $('examHome').style.display = 'none';
+  $('examRunner').style.display = 'block';
+  $('examResults').style.display = 'none';
+  renderExamQuestion();
+  startTimer('exam');
+};
+
+function renderExamQuestion() {
+  const st = state.exam;
+  const q = st.exam.questions[st.current];
+  const total = st.exam.questions.length;
+  $('examRunner').innerHTML = `
+    <div class="quiz-header">
+      <div>
+        <div style="font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;">${escapeHtml(st.exam.title)}</div>
+        <div style="font-size:16px;font-weight:700;">Question ${st.current+1} of ${total}</div>
+      </div>
+      <div class="quiz-timer" id="examTimerBox"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span id="examTimer">${fmtDuration(st.remaining)}</span></div>
+      <button class="btn btn-outline btn-sm" onclick="window.__abandonExam()">Exit</button>
+    </div>
+    <div class="quiz-layout">
+      <div class="question-card">
+        <div class="q-number">Question ${st.current+1}</div>
+        <div class="q-text">${escapeHtml(q.q)}</div>
+        <div class="choices">
+          ${q.choices.map((c, i) => `<div class="choice ${st.answers[st.current] === i ? 'selected' : ''}" onclick="window.__selectExamChoice(${i})"><div class="choice-letter">${String.fromCharCode(65+i)}</div><div class="choice-text">${escapeHtml(c)}</div></div>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:24px;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="window.__prevExamQuestion()" ${st.current===0?'disabled':''}>← Previous</button>
+          ${st.current === total-1 ? `<button class="btn btn-gold" onclick="window.__submitExam()">Submit Examination</button>` : `<button class="btn btn-primary" onclick="window.__nextExamQuestion()">Next →</button>`}
+        </div>
+      </div>
+      <div class="q-nav-panel">
+        <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:700;margin-bottom:10px;">Navigator</div>
+        <div class="q-nav-grid">${st.exam.questions.map((_, i) => `<div class="q-dot ${st.answers[i] !== undefined ? 'answered' : ''} ${i===st.current?'current':''}" onclick="window.__jumpExamQuestion(${i})">${i+1}</div>`).join('')}</div>
+        <button class="btn btn-primary btn-block btn-sm" style="margin-top:16px;" onclick="window.__submitExam()">Submit</button>
+      </div>
+    </div>`;
+}
+window.__selectExamChoice = (i) => { state.exam.answers[state.exam.current] = i; renderExamQuestion(); };
+window.__nextExamQuestion = () => { if (state.exam.current < state.exam.questions.length-1) { state.exam.current++; renderExamQuestion(); } };
+window.__prevExamQuestion = () => { if (state.exam.current > 0) { state.exam.current--; renderExamQuestion(); } };
+window.__jumpExamQuestion = (i) => { state.exam.current = i; renderExamQuestion(); };
+window.__abandonExam = () => {
+  confirmModal({ title: 'Exit examination?', message: 'Your answers will not be saved.', confirmLabel: 'Exit', danger: true, onConfirm: () => {
+    if (state.exam?.timer) clearInterval(state.exam.timer);
+    state.exam = null; renderExamHome();
+  }});
+};
+window.__submitExam = async () => {
+  const st = state.exam;
+  if (!st) return;
+  if (st.timer) clearInterval(st.timer);
+  const questions = st.exam.questions;
+  let correct = 0, incorrect = 0, unansweredN = 0;
+  const answers = questions.map((q, i) => {
+    const selected = st.answers[i];
+    let isCorrect = false;
+    if (selected === undefined) unansweredN++;
+    else if (selected === q.correct) { correct++; isCorrect = true; }
+    else incorrect++;
+    return { index: i, selected: selected ?? -1, correct: q.correct, isCorrect };
+  });
+  const duration = Math.round((Date.now() - st.startTime) / 1000);
+  const pct = Math.round((correct / questions.length) * 100);
+  const passed = pct >= 75;
+
+  // Save attempt per subject distribution
+  try {
+    await addDoc(collection(db, 'users', state.user.uid, 'quizAttempts'), {
+      quizId: st.exam.id, quizTitle: st.exam.title, subjectId: 'mixed',
+      score: pct, totalQuestions: questions.length, correctAnswers: correct, incorrectAnswers: incorrect,
+      unanswered: unansweredN, answers, duration, completedAt: serverTimestamp()
+    });
+    const q = query(collection(db, 'users', state.user.uid, 'quizAttempts'), orderBy('completedAt', 'desc'), limit(200));
+    const snap = await getDocs(q);
+    state.quizAttempts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { showToast('error', 'Save failed', e.message); }
+
+  state.exam = null;
+  $('examRunner').style.display = 'none';
+  $('examResults').style.display = 'block';
+  window.__lastExamResult = { quiz: { title: 'Mock Exam' }, correct, incorrect, unansweredN, pct, passed, duration, questions, answers };
+  renderQuizResults(window.__lastExamResult);
+  renderOverview();
+};
+
+/* ============================================================
+   PLANNER
+============================================================ */
+function renderPlanner() {
+  const tasks = state.studyTasks;
+  const today = new Date().toISOString().slice(0, 10);
+  const todays = tasks.filter(t => t.dueDate === today);
+  const todayDone = todays.filter(t => t.completed).length;
+  const todayPct = todays.length ? Math.round((todayDone/todays.length)*100) : 0;
+  $('todayProgress').innerHTML = `
+    <div class="progress-label"><span>Today's Tasks</span><strong>${todayDone}/${todays.length}</strong></div>
+    <div class="progress"><div class="progress-fill" style="width:${todayPct}%"></div></div>
+    <div style="margin-top:14px;font-size:12.5px;color:var(--muted);">${todays.length ? (todays.length - todayDone) + ' task(s) remaining today.' : 'No tasks scheduled for today.'}</div>
+  `;
+  const weekAgo = new Date(Date.now() - 7*86400000).toISOString().slice(0,10);
+  const weekly = tasks.filter(t => t.dueDate >= weekAgo && t.dueDate <= today);
+  const weekDone = weekly.filter(t => t.completed).length;
+  const weekPct = weekly.length ? Math.round((weekDone/weekly.length)*100) : 0;
+  $('weeklyProgress').innerHTML = `
+    <div class="progress-label"><span>Weekly Completion</span><strong>${weekDone}/${weekly.length}</strong></div>
+    <div class="progress"><div class="progress-fill gold" style="width:${weekPct}%"></div></div>
+    <div style="margin-top:14px;font-size:12.5px;color:var(--muted);">Current streak: <strong>${computeStreak()}</strong> day(s)</div>
+  `;
+  $('taskList').innerHTML = tasks.length ? tasks.map(t => `
+    <div class="task-item">
+      <div class="task-check ${t.completed ? 'done' : ''}" onclick="window.__toggleTask('${t.id}')"></div>
+      <div class="task-body">
+        <strong class="${t.completed?'done':''}">${escapeHtml(t.title)}</strong>
+        <span>${escapeHtml(subjectById(t.subjectId)?.title || 'General')} · ${t.duration||0} min · Due ${escapeHtml(t.dueDate || '—')}</span>
+      </div>
+      <div class="task-actions">
+        <button onclick="window.__deleteTask('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6"/></svg></button>
+      </div>
+    </div>
+  `).join('') : emptyState('No study tasks', 'Add a task to plan your review.');
+}
+$('addTaskBtn').onclick = () => window.__addTask();
+window.__addTask = () => {
+  openModal(`
+    <div class="modal-header"><h3>New Study Task</h3><button class="modal-close" onclick="document.getElementById('modalRoot').classList.remove('open')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="form-group"><label>Task Title</label><input type="text" id="taskTitle" placeholder="e.g., Review Freud's theory" /></div>
+    <div class="form-group"><label>Subject</label><select id="taskSubject">${SUBJECTS.map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('')}</select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Due Date</label><input type="date" id="taskDate" value="${new Date().toISOString().slice(0,10)}" /></div>
+      <div class="form-group"><label>Duration (min)</label><input type="number" id="taskDuration" value="30" min="5" /></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="document.getElementById('modalRoot').classList.remove('open')">Cancel</button><button class="btn btn-gold" id="taskSave">Create</button></div>
+  `);
+  $('taskSave').onclick = async () => {
+    const title = $('taskTitle').value.trim();
+    if (!title) { showToast('error', 'Missing title', 'Please enter a task title.'); return; }
+    try {
+      const ref = await addDoc(collection(db, 'users', state.user.uid, 'studyTasks'), {
+        title, subjectId: $('taskSubject').value, dueDate: $('taskDate').value,
+        duration: parseInt($('taskDuration').value, 10) || 30, completed: false, createdAt: serverTimestamp()
+      });
+      state.studyTasks.unshift({ id: ref.id, title, subjectId: $('taskSubject').value, dueDate: $('taskDate').value, duration: parseInt($('taskDuration').value,10)||30, completed: false, createdAt: Timestamp.now() });
+      closeModal(); renderPlanner(); renderOverview();
+      showToast('success', 'Task added', '');
+    } catch (e) { showToast('error', 'Save failed', e.message); }
+  };
+};
+window.__toggleTask = async (id) => {
+  const t = state.studyTasks.find(x => x.id === id);
+  if (!t) return;
+  try {
+    await updateDoc(doc(db, 'users', state.user.uid, 'studyTasks', id), { completed: !t.completed });
+    t.completed = !t.completed;
+    renderPlanner();
+  } catch (e) { showToast('error', 'Update failed', e.message); }
+};
+window.__deleteTask = (id) => {
+  confirmModal({ title: 'Delete task', message: 'Remove this task?', confirmLabel: 'Delete', danger: true, onConfirm: async () => {
+    try { await deleteDoc(doc(db, 'users', state.user.uid, 'studyTasks', id)); state.studyTasks = state.studyTasks.filter(x => x.id !== id); renderPlanner(); }
+    catch (e) { showToast('error', 'Delete failed', e.message); }
+  }});
+};
+
+/* ============================================================
+   PROGRESS (ANALYTICS)
+============================================================ */
+let chartInstances = {};
+function renderProgress() {
+  const stats = [
+    { icon: 'blue', label: 'Overall Progress', value: overallProgressPct(), small: '%' },
+    { icon: 'green', label: 'Avg Quiz Score', value: avgQuizScore(), small: '%' },
+    { icon: 'gold', label: 'Study Minutes', value: totalStudyMinutes(), small: ' min' },
+    { icon: 'red', label: 'Current Streak', value: computeStreak(), small: ' days' }
+  ];
+  $('progressStats').innerHTML = stats.map(s => `
+    <div class="stat-card"><div class="stat-icon ${s.icon}"></div><div class="stat-label">${s.label}</div><div class="stat-value">${s.value}<small>${s.small}</small></div></div>
+  `).join('');
+
+  // Destroy previous charts
+  Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch(e){} });
+  chartInstances = {};
+
+  // Score history
+  const hist = [...state.quizAttempts].reverse().slice(-20);
+  const scoreLabels = hist.map((a, i) => i+1);
+  const scoreData = hist.map(a => a.totalQuestions ? Math.round((a.correctAnswers/a.totalQuestions)*100) : 0);
+  chartInstances.score = new Chart($('chartScoreHistory'), {
+    type: 'line', data: { labels: scoreLabels, datasets: [{ label: 'Score %', data: scoreData, borderColor: '#4169E1', backgroundColor: 'rgba(65,105,225,0.12)', fill: true, tension: 0.35, pointRadius: 4, pointBackgroundColor: '#4169E1' }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } } } }
+  });
+
+  // Subject accuracy (bar)
+  const subjLabels = SUBJECTS.map(s => s.title.split(' ').slice(0,2).join(' '));
+  const subjAcc = SUBJECTS.map(s => subjectAccuracy(s.id) ?? 0);
+  chartInstances.subject = new Chart($('chartSubjectAccuracy'), {
+    type: 'bar', data: { labels: subjLabels, datasets: [{ label: 'Accuracy %', data: subjAcc, backgroundColor: ['#4169E1','#D6B56D','#3fb68b','#e8a23f'] }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } }
+  });
+
+  // Lessons by subject
+  const lessonDone = SUBJECTS.map(s => completedBySubject(s.id));
+  chartInstances.lessons = new Chart($('chartLessons'), {
+    type: 'doughnut', data: { labels: subjLabels, datasets: [{ data: lessonDone, backgroundColor: ['#4169E1','#D6B56D','#3fb68b','#e8a23f'] }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // Weekly study activity
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const weekCounts = [0,0,0,0,0,0,0];
+  state.progress.forEach(p => { if (p.completedAt?.toDate) weekCounts[p.completedAt.toDate().getDay()]++; });
+  state.quizAttempts.forEach(a => { if (a.completedAt?.toDate) weekCounts[a.completedAt.toDate().getDay()]++; });
+  chartInstances.weekly = new Chart($('chartWeekly'), {
+    type: 'bar', data: { labels: days, datasets: [{ label: 'Activity', data: weekCounts, backgroundColor: '#D6B56D', borderRadius: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  // Recommendations
+  const recs = [];
+  SUBJECTS.forEach(s => {
+    const acc = subjectAccuracy(s.id);
+    if (acc !== null && acc < 75) recs.push(`Your ${s.title} accuracy is ${acc}%. Schedule focused review and retake quizzes in this area.`);
+    const done = completedBySubject(s.id); const total = lessonsBySubject(s.id).length;
+    if (done < total) recs.push(`You have ${total - done} uncompleted lesson(s) in ${s.title}.`);
+  });
+  if (!recs.length) recs.push('You are on track. Continue with regular practice and mock examinations.');
+  $('recommendationsList').innerHTML = recs.map(r => `
+    <div class="list-item"><div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><div class="list-body"><strong>${escapeHtml(r)}</strong></div></div>
+  `).join('');
+}
+
+/* ============================================================
+   RESOURCES
+============================================================ */
+function renderResources() {
+  const subjFilter = $('resourceSubjectFilter').value || 'all';
+  const typeFilter = $('resourceTypeFilter').value || 'all';
+  let list = RESOURCES;
+  if (subjFilter !== 'all') list = list.filter(r => r.subjectId === subjFilter);
+  if (typeFilter !== 'all') list = list.filter(r => r.resourceType === typeFilter);
+  $('resourcesContent').innerHTML = list.length ? `<div class="card">
+    ${list.map(r => `
+      <div class="list-item">
+        <div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></div>
+        <div class="list-body"><strong>${escapeHtml(r.title)}${r.verified ? ' <span class="badge blue" style="margin-left:6px;">Verified</span>' : ''}</strong><span>${escapeHtml(r.description)} · ${escapeHtml(r.source)}</span></div>
+        <div class="list-meta" style="display:flex;gap:6px;">
+          <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline">Open</a>
+        </div>
+      </div>
+    `).join('')}
+  </div>` : emptyState('No resources match', 'Try a different filter.');
+}
+
+/* ============================================================
+   SETTINGS
+============================================================ */
+function renderSettings() {
+  $('setName').value = state.profile?.fullName || '';
+  $('setEmail').value = state.profile?.email || state.user.email || '';
+  $('setPhoto').value = state.profile?.photoURL || '';
+  $('setTheme').value = localStorage.getItem('theme') || 'light';
+  $('setFontSize').value = localStorage.getItem('readerFont') || '16';
+}
+$('saveProfile').onclick = async () => {
+  const name = $('setName').value.trim();
+  const photo = $('setPhoto').value.trim();
+  if (!name) { showToast('error', 'Missing name', 'Please enter your name.'); return; }
+  try {
+    await updateDoc(doc(db, 'users', state.user.uid), { fullName: name, photoURL: photo });
+    state.profile.fullName = name; state.profile.photoURL = photo;
+    updateSidebar();
+    showToast('success', 'Profile updated', '');
+  } catch (e) { showToast('error', 'Save failed', e.message); }
+};
+$('savePrefs').onclick = async () => {
+  const theme = $('setTheme').value;
+  const fs = $('setFontSize').value;
+  localStorage.setItem('theme', theme);
+  localStorage.setItem('readerFont', fs);
+  applyTheme(theme);
+  adjustReaderFont(0);
+  try { await updateDoc(doc(db, 'users', state.user.uid), { preferences: { theme, fontSize: parseInt(fs, 10) } }); } catch (e) {}
+  showToast('success', 'Preferences saved', '');
+};
+
+function applyTheme(theme) {
+  document.body.classList.toggle('dark', theme === 'dark');
+  $('themeIcon').innerHTML = theme === 'dark'
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
+    : '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>';
+}
+function saveTheme() {
+  const theme = document.body.classList.contains('dark') ? 'dark' : 'light';
+  localStorage.setItem('theme', theme);
+  applyTheme(theme);
+}
+$('themeToggle').onclick = () => {
+  document.body.classList.toggle('dark');
+  saveTheme();
+};
+
+$('settingsLogout').onclick = () => doLogout();
+$('logoutBtn').onclick = () => doLogout();
+function doLogout() {
+  confirmModal({ title: 'Sign out?', message: 'You will need to sign in again to access your dashboard.', confirmLabel: 'Sign Out', onConfirm: async () => {
+    try { await signOut(auth); window.location.href = 'login.html'; }
+    catch (e) { showToast('error', 'Sign out failed', e.message); }
+  }});
+}
+
+/* ============================================================
+   VIEW SWITCHING
+============================================================ */
+const viewTitles = {
+  overview: 'Overview', subjects: 'Subjects', library: 'My Learning Library',
+  flashcards: 'Flashcards', notes: 'My Notes', bookmarks: 'Bookmarks',
+  quiz: 'Quiz Center', exam: 'Practice Examination', planner: 'Study Planner',
+  progress: 'My Progress', resources: 'Extended Resources', settings: 'Settings',
+  reader: 'Lesson Reader'
+};
+function switchView(name) {
+  if (!viewTitles[name] && name !== 'reader') name = 'overview';
+  state.currentView = name;
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.dataset.view) n.classList.toggle('active', n.dataset.view === name);
+  });
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const existing = document.getElementById('view-' + name);
+  if (existing) { existing.classList.add('active'); }
+  else if (name === 'reader') {
+    // dynamic reader view
+    let rv = document.getElementById('view-reader');
+    if (!rv) {
+      rv = document.createElement('section');
+      rv.className = 'view'; rv.id = 'view-reader';
+      rv.innerHTML = '<div id="readerView"></div>';
+      document.querySelector('.content').appendChild(rv);
+    }
+    rv.classList.add('active');
+  }
+  $('topbarTitle').textContent = viewTitles[name] || 'Dashboard';
+  if (window.innerWidth < 820) closeSidebar();
+
+  // Lazy render content
+  if (name === 'overview') renderOverview();
+  else if (name === 'subjects') renderSubjects();
+  else if (name === 'library') renderLibrary();
+  else if (name === 'flashcards') { populateSubjectFilters(); renderFlashcards(); }
+  else if (name === 'notes') { populateSubjectFilters(); renderNotes(); }
+  else if (name === 'bookmarks') renderBookmarks();
+  else if (name === 'quiz') renderQuizHome();
+  else if (name === 'exam') renderExamHome();
+  else if (name === 'planner') renderPlanner();
+  else if (name === 'progress') { renderOverview(); renderProgress(); }
+  else if (name === 'resources') { populateSubjectFilters(); renderResources(); }
+  else if (name === 'settings') renderSettings();
+}
+document.querySelectorAll('.nav-item[data-view]').forEach(n => {
+  n.addEventListener('click', () => switchView(n.dataset.view));
+});
+
+function populateSubjectFilters() {
+  const opts = SUBJECTS.map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('');
+  const allOpt = '<option value="all">All Subjects</option>';
+  if ($('flashcardSubjectFilter') && !$('flashcardSubjectFilter').options.length) $('flashcardSubjectFilter').innerHTML = allOpt + opts;
+  if ($('noteSubjectFilter') && !$('noteSubjectFilter').options.length) $('noteSubjectFilter').innerHTML = allOpt + opts;
+  if ($('resourceSubjectFilter') && !$('resourceSubjectFilter').options.length) $('resourceSubjectFilter').innerHTML = allOpt + '<option value="official">Official PRC</option>' + opts;
+}
+$('flashcardSubjectFilter').addEventListener('change', renderFlashcards);
+$('resourceSubjectFilter').addEventListener('change', renderResources);
+$('resourceTypeFilter').addEventListener('change', renderResources);
+
+/* Sidebar / mobile */
+$('menuToggle').addEventListener('click', () => {
+  $('sidebar').classList.toggle('open');
+  $('overlay').classList.toggle('show');
+});
+$('overlay').addEventListener('click', closeSidebar);
+function closeSidebar() { $('sidebar').classList.remove('open'); $('overlay').classList.remove('show'); }
+
+/* Global search */
+$('globalSearch').addEventListener('input', (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  if (q.length < 2) return;
+  const results = [];
+  LESSONS.forEach(l => { if (l.title.toLowerCase().includes(q)) results.push({ type: 'Lesson', title: l.title, action: `__openLesson('${l.id}')` }); });
+  state.notes.forEach(n => { if ((n.title||'').toLowerCase().includes(q)) results.push({ type: 'Note', title: n.title, action: `__editNote('${n.id}')` }); });
+  RESOURCES.forEach(r => { if (r.title.toLowerCase().includes(q)) results.push({ type: 'Resource', title: r.title, action: `window.open('${r.url}','_blank')` }); });
+  if (results.length) {
+    openModal(`
+      <div class="modal-header"><h3>Search Results</h3><button class="modal-close" onclick="document.getElementById('modalRoot').classList.remove('open')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      ${results.slice(0, 15).map(r => `<div class="list-item" onclick="document.getElementById('modalRoot').classList.remove('open'); ${r.action}"><div class="list-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div><div class="list-body"><strong>${escapeHtml(r.title)}</strong><span>${r.type}</span></div></div>`).join('')}
+    `);
+  }
+});
+
+/* Update sidebar identity */
+function updateSidebar() {
+  const name = state.profile?.fullName || state.user.displayName || 'Learner';
+  const email = state.profile?.email || state.user.email || '';
+  $('sideName').textContent = name;
+  $('sideEmail').textContent = email;
+  const av = $('sideAvatar');
+  if (state.profile?.photoURL || state.user.photoURL) {
+    av.innerHTML = `<img src="${escapeHtml(state.profile?.photoURL || state.user.photoURL)}" alt="" onerror="this.style.display='none';this.parentElement.textContent='${name.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase()}'"/>`;
+  } else {
+    av.textContent = name.split(' ').map(x => x[0]).slice(0,2).join('').toUpperCase();
+  }
+}
+
+/* ============================================================
+   BOOT
+============================================================ */
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.href = 'login.html'; return; }
+  state.user = user;
+  try {
+    state.profile = await loadProfile(user.uid);
+    if (!state.profile) {
+      // create a minimal doc if missing
+      await setDoc(doc(db, 'users', user.uid), {
+        fullName: user.displayName || 'Learner', email: user.email || '', photoURL: user.photoURL || '',
+        provider: user.providerData?.[0]?.providerId || 'password',
+        createdAt: serverTimestamp(), lastLogin: serverTimestamp(), preferences: { theme: 'light', fontSize: 16 }
+      });
+      state.profile = await loadProfile(user.uid);
+    }
+  } catch (e) { /* ignore */ }
+  updateSidebar();
+  try { await loadUserData(user.uid); } catch (e) { /* ignore */ }
+  // theme
+  const theme = localStorage.getItem('theme') || (state.profile?.preferences?.theme) || 'light';
+  applyTheme(theme);
+  // seed docs best-effort (silently fail if rules deny write)
+  ensureSeedData();
+
+  // handle deep-linked lesson
+  const params = new URLSearchParams(location.search);
+  const lessonId = params.get('lesson');
+  if (lessonId && LESSONS.find(l => l.id === lessonId)) {
+    $('bootLoader').style.display = 'none';
+    $('app').style.display = 'flex';
+    window.__openLesson(lessonId);
+  } else {
+    $('bootLoader').style.display = 'none';
+    $('app').style.display = 'flex';
+    switchView('overview');
+  }
+});
+</script>
+</body>
+</html>

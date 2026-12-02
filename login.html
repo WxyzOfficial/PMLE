@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign In — PMLE 2027 Review Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --navy: #101B35;
+  --deep-blue: #172A4D;
+  --royal: #4169E1;
+  --gold: #D6B56D;
+  --champagne: #E9D9B4;
+  --off-white: #F5F7FB;
+  --light-gray: #E9EDF4;
+  --charcoal: #202B3C;
+  --muted: #788397;
+  --danger: #e45858;
+  --success: #3fb68b;
+  --radius-lg: 24px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Manrope', system-ui, sans-serif;
+  background: var(--off-white); color: var(--charcoal);
+  min-height: 100vh; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3 { font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif; letter-spacing: -0.02em; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input { font-family: inherit; }
+
+.auth-page {
+  display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh;
+}
+.auth-visual {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(65,105,225,0.4), transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(214,181,109,0.28), transparent 45%),
+    linear-gradient(135deg, var(--navy), var(--deep-blue));
+  color: #fff; padding: 56px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.auth-visual::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  pointer-events: none;
+}
+.brand { display: flex; align-items: center; gap: 12px; color: #fff; position: relative; }
+.brand-mark {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--gold), var(--champagne));
+  display: grid; place-items: center;
+  box-shadow: 0 6px 18px rgba(214,181,109,0.35);
+}
+.brand-mark svg { width: 24px; height: 24px; stroke: var(--navy); }
+.brand-text strong { font-family: 'Plus Jakarta Sans'; font-weight: 800; font-size: 18px; display: block; }
+.brand-text span { font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--champagne); font-weight: 600; }
+
+.visual-content { position: relative; max-width: 440px; }
+.visual-content h2 { font-size: 38px; line-height: 1.15; margin-bottom: 18px; font-weight: 800; }
+.visual-content h2 .accent { background: linear-gradient(135deg, var(--gold), var(--champagne)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.visual-content p { color: rgba(255,255,255,0.72); font-size: 15.5px; line-height: 1.7; margin-bottom: 28px; }
+.visual-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.visual-list li { display: flex; gap: 12px; align-items: center; font-size: 14.5px; color: rgba(255,255,255,0.85); }
+.visual-list svg { width: 20px; height: 20px; stroke: var(--gold); flex-shrink: 0; }
+.visual-footer { font-size: 12px; color: rgba(255,255,255,0.45); position: relative; }
+
+.auth-panel {
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 24px; background: var(--off-white); position: relative;
+}
+.auth-card {
+  width: 100%; max-width: 460px;
+  background: #fff; border-radius: var(--radius-lg);
+  padding: 44px; box-shadow: 0 30px 80px rgba(16,27,53,0.1);
+  border: 1px solid var(--light-gray);
+}
+.auth-card h1 { font-size: 27px; color: var(--navy); margin-bottom: 6px; font-weight: 800; }
+.auth-sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+.tabs {
+  display: flex; background: var(--off-white); border-radius: 12px; padding: 5px;
+  margin-bottom: 28px; border: 1px solid var(--light-gray);
+}
+.tab {
+  flex: 1; padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 600;
+  color: var(--muted); transition: all 0.25s ease;
+}
+.tab.active { background: #fff; color: var(--navy); box-shadow: 0 2px 8px rgba(16,27,53,0.08); }
+
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--charcoal); margin-bottom: 7px; }
+.input-wrap { position: relative; }
+.input-wrap input {
+  width: 100%; padding: 13px 16px; font-size: 14.5px;
+  border: 1.5px solid var(--light-gray); border-radius: 11px;
+  background: var(--off-white); color: var(--charcoal);
+  transition: all 0.2s ease; outline: none;
+}
+.input-wrap input:focus { border-color: var(--royal); background: #fff; box-shadow: 0 0 0 4px rgba(65,105,225,0.1); }
+.input-wrap input.invalid { border-color: var(--danger); background: rgba(228,88,88,0.03); }
+.input-wrap .toggle-pass {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
+  color: var(--muted);
+}
+.input-wrap .toggle-pass:hover { background: var(--light-gray); color: var(--charcoal); }
+.input-wrap .toggle-pass svg { width: 18px; height: 18px; stroke: currentColor; }
+.field-error { font-size: 12px; color: var(--danger); margin-top: 6px; display: none; }
+.field-error.show { display: block; }
+
+.form-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-size: 13px; }
+.checkbox { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--muted); }
+.checkbox input { appearance: none; width: 18px; height: 18px; border: 1.5px solid var(--light-gray); border-radius: 5px; background: #fff; cursor: pointer; position: relative; transition: all 0.2s; flex-shrink: 0; }
+.checkbox input:checked { background: var(--royal); border-color: var(--royal); }
+.checkbox input:checked::after { content: ''; position: absolute; left: 5px; top: 1px; width: 4px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.forgot-link { color: var(--royal); font-weight: 600; font-size: 13px; }
+.forgot-link:hover { text-decoration: underline; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 22px; border-radius: 11px; font-weight: 600; font-size: 14.5px;
+  transition: all 0.25s ease; width: 100%;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--navy), var(--deep-blue));
+  color: #fff; box-shadow: 0 8px 24px rgba(16,27,53,0.25);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(16,27,53,0.35); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.btn-google {
+  background: #fff; color: var(--charcoal); border: 1.5px solid var(--light-gray);
+  font-weight: 600; margin-top: 14px;
+}
+.btn-google:hover { background: var(--off-white); border-color: #d0d6e1; }
+.btn-google svg { width: 18px; height: 18px; }
+
+.divider { display: flex; align-items: center; gap: 14px; margin: 22px 0; color: var(--muted); font-size: 12px; font-weight: 500; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--light-gray); }
+
+.auth-footer { text-align: center; margin-top: 24px; font-size: 13.5px; color: var(--muted); }
+.auth-footer a { color: var(--royal); font-weight: 600; }
+
+.form-section { display: none; }
+.form-section.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Password strength */
+.pass-strength { display: flex; gap: 4px; margin-top: 8px; }
+.pass-strength span { flex: 1; height: 4px; border-radius: 2px; background: var(--light-gray); transition: background 0.2s; }
+.pass-strength.weak span:nth-child(1) { background: var(--danger); }
+.pass-strength.fair span:nth-child(1), .pass-strength.fair span:nth-child(2) { background: #e8a23f; }
+.pass-strength.good span:nth-child(1), .pass-strength.good span:nth-child(2), .pass-strength.good span:nth-child(3) { background: #6a9bd6; }
+.pass-strength.strong span { background: var(--success); }
+.pass-hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+
+/* Toast */
+.toast-container { position: fixed; top: 24px; right: 24px; z-index: 3000; display: flex; flex-direction: column; gap: 10px; max-width: 380px; }
+.toast {
+  padding: 14px 18px; border-radius: 12px; background: #fff;
+  box-shadow: 0 12px 40px rgba(16,27,53,0.18);
+  border-left: 4px solid var(--royal);
+  display: flex; align-items: flex-start; gap: 12px;
+  animation: toastIn 0.35s cubic-bezier(0.22,1,0.36,1);
+  font-size: 14px;
+}
+.toast.error { border-left-color: var(--danger); }
+.toast.success { border-left-color: var(--success); }
+.toast svg { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; }
+.toast.error svg { stroke: var(--danger); }
+.toast.success svg { stroke: var(--success); }
+.toast.info svg { stroke: var(--royal); }
+.toast strong { display: block; font-size: 13.5px; margin-bottom: 2px; color: var(--charcoal); }
+.toast span { color: var(--muted); font-size: 13px; line-height: 1.5; }
+@keyframes toastIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+.toast.removing { animation: toastOut 0.3s ease forwards; }
+@keyframes toastOut { to { opacity: 0; transform: translateX(30px); } }
+
+/* Loading spinner */
+.spinner { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+.btn-google .spinner { border-color: rgba(16,27,53,0.2); border-top-color: var(--navy); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 2500;
+  background: rgba(16,27,53,0.6); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-backdrop.open { display: flex; animation: fadeIn 0.25s ease; }
+.modal {
+  background: #fff; border-radius: 20px; max-width: 440px; width: 100%;
+  padding: 32px; box-shadow: 0 30px 80px rgba(16,27,53,0.3);
+  animation: modalIn 0.3s cubic-bezier(0.22,1,0.36,1);
+}
+@keyframes modalIn { from { transform: translateY(16px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal h3 { color: var(--navy); font-size: 20px; margin-bottom: 10px; }
+.modal p { color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+.modal .form-group { margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.modal-actions .btn { width: auto; flex: 1; }
+.btn-ghost { background: var(--off-white); color: var(--charcoal); border: 1.5px solid var(--light-gray); }
+.btn-ghost:hover { background: var(--light-gray); }
+
+@media (max-width: 900px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .auth-visual { display: none; }
+  .auth-panel { padding: 32px 18px; }
+  .auth-card { padding: 32px 24px; }
+}
+@media (max-width: 480px) {
+  .auth-card { padding: 28px 20px; }
+  .auth-card h1 { font-size: 23px; }
+  .toast-container { top: 16px; right: 16px; left: 16px; max-width: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-visual">
+    <a href="index.html" class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="brand-text"><strong>PMLE 2027</strong><span>Review Platform</span></div>
+    </a>
+    <div class="visual-content">
+      <h2>Prepare with <span class="accent">clarity and confidence</span> for the 2027 BLEPP.</h2>
+      <p>Access your structured reviewer library, take interactive quizzes, and track your progress across all four examination areas.</p>
+      <ul class="visual-list">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Structured lessons with academic references</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Timed quizzes with detailed explanations</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Bookmarks, notes, and flashcard decks</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Performance analytics saved to your account</li>
+      </ul>
+    </div>
+    <div class="visual-footer">Independent review platform · Not affiliated with PRC</div>
+  </div>
+
+  <div class="auth-panel">
+    <div class="auth-card">
+      <h1 id="formTitle">Welcome back</h1>
+      <p class="auth-sub" id="formSub">Sign in to continue your review journey.</p>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="login">Sign In</button>
+        <button class="tab" data-tab="register">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="form-section active" novalidate>
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <div class="input-wrap">
+            <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="field-error" id="loginEmailErr"></div>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" />
+            <button type="button" class="toggle-pass" data-target="loginPassword" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="field-error" id="loginPasswordErr"></div>
+        </div>
+        <div class="form-row">
+          <label class="checkbox"><input type="checkbox" id="rememberMe" checked /> Remember session</label>
+          <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginBtn">
+          <span>Sign In</span>
+        </button>
+        <div class="divider">or continue with</div>
+        <button type="button" class="btn btn-google" id="googleLogin">
+          <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          <span>Google</span>
+        </button>
+        <div class="auth-footer">New here? <a href="#" data-switch="register">Create an account</a></div>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="form-section" novalidate>
+        <div class="form-group">
+          <label for="regName">Full Name</label>
+          <div class="input-wrap">
+            <input type="text" id="regName" placeholder="Juan Dela Cruz" autocomplete="name" />
+          </div>
+          <div class="field-error" id="regNameErr"></div>
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email Address</label>
+          <div class="input-wrap">
+            <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="field-error" id="regEmailErr"></div>
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="regPassword" placeholder="Minimum 8 characters" autocomplete="new-password" />
+            <button type="button" class="toggle-pass" data-target="regPassword" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="pass-strength" id="passStrength"><span></span><span></span><span></span><span></span></div>
+          <div class="pass-hint">Use 8+ characters with letters, numbers, and a symbol.</div>
+          <div class="field-error" id="regPasswordErr"></div>
+        </div>
+        <div class="form-group">
+          <label for="regConfirm">Confirm Password</label>
+          <div class="input-wrap">
+            <input type="password" id="regConfirm" placeholder="Re-enter your password" autocomplete="new-password" />
+          </div>
+          <div class="field-error" id="regConfirmErr"></div>
+        </div>
+        <div class="form-row">
+          <label class="checkbox"><input type="checkbox" id="acceptTerms" /> I accept the <a href="#" id="termsLink" style="color:var(--royal);font-weight:600;margin-left:2px;">Terms & Privacy Policy</a></label>
+        </div>
+        <div class="field-error" id="acceptTermsErr"></div>
+        <button type="submit" class="btn btn-primary" id="registerBtn" style="margin-top:6px;">
+          <span>Create Account</span>
+        </button>
+        <div class="divider">or sign up with</div>
+        <button type="button" class="btn btn-google" id="googleRegister">
+          <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          <span>Google</span>
+        </button>
+        <div class="auth-footer">Already have an account? <a href="#" data-switch="login">Sign in</a></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Forgot password modal -->
+<div class="modal-backdrop" id="forgotModal">
+  <div class="modal">
+    <h3>Reset your password</h3>
+    <p>Enter your account email and we'll send you a password reset link.</p>
+    <form id="forgotForm">
+      <div class="form-group">
+        <label for="forgotEmail">Email Address</label>
+        <div class="input-wrap">
+          <input type="email" id="forgotEmail" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="field-error" id="forgotErr"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="forgotCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="forgotSubmit">Send Reset Link</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Terms modal -->
+<div class="modal-backdrop" id="termsModal">
+  <div class="modal">
+    <h3>Terms & Privacy</h3>
+    <p>By creating an account you agree to use this independent review platform for lawful educational study. Your learning data is stored securely in Firebase and accessible only to your account. This platform is not affiliated with the PRC. Reviewer content is based on established academic psychology literature and does not represent actual BLEPP items.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="termsOk">I Understand</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail,
+  onAuthStateChanged, setPersistence, browserLocalPersistence, browserSessionPersistence,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, setDoc, getDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBqRoGnYcaWmZFYYZvKa9S_QBaoS33enHc",
+    authDomain: "pmle-ec7d0.firebaseapp.com",
+    projectId: "pmle-ec7d0",
+    storageBucket: "pmle-ec7d0.firebasestorage.app",
+    messagingSenderId: "314284609436",
+    appId: "1:314284609436:web:e6c1d80332e0861a174259",
+    measurementId: "G-KPXDSK986Z"
+  };
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const googleProvider = new GoogleAuthProvider();
+
+// ===== Toast =====
+function showToast(type, title, message) {
+  const container = document.getElementById('toastContainer');
+  const icons = {
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+  };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `${icons[type] || icons.info}<div><strong>${title}</strong><span>${message}</span></div>`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.classList.add('removing'); setTimeout(() => toast.remove(), 300); }, 4500);
+}
+
+// ===== Error helpers =====
+function showFieldError(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function clearFieldErrors() {
+  document.querySelectorAll('.field-error').forEach(e => { e.classList.remove('show'); e.textContent = ''; });
+  document.querySelectorAll('.input-wrap input').forEach(i => i.classList.remove('invalid'));
+}
+function setLoading(btn, loading, label) {
+  if (loading) {
+    btn.dataset.orig = btn.innerHTML;
+    btn.innerHTML = `<div class="spinner"></div><span>${label || 'Please wait...'}</span>`;
+    btn.disabled = true;
+  } else {
+    if (btn.dataset.orig) btn.innerHTML = btn.dataset.orig;
+    btn.disabled = false;
+  }
+}
+
+function authErrorMessage(code) {
+  const map = {
+    'auth/invalid-email': 'That email address appears to be invalid.',
+    'auth/user-disabled': 'This account has been disabled.',
+    'auth/user-not-found': 'No account exists with that email.',
+    'auth/wrong-password': 'The password you entered is incorrect.',
+    'auth/invalid-credential': 'Incorrect email or password. Please try again.',
+    'auth/email-already-in-use': 'An account already exists with that email.',
+    'auth/weak-password': 'Your password is too weak. Use at least 8 characters.',
+    'auth/too-many-requests': 'Too many attempts. Please wait a moment and try again.',
+    'auth/popup-closed-by-user': 'Sign-in was cancelled.',
+    'auth/popup-blocked': 'Popup was blocked by your browser. Please allow popups.',
+    'auth/network-request-failed': 'Network error. Please check your connection.',
+    'auth/operation-not-allowed': 'This sign-in method is not enabled.'
+  };
+  return map[code] || 'Something went wrong. Please try again.';
+}
+
+// ===== Tab switching =====
+const tabs = document.querySelectorAll('.tab');
+const sections = document.querySelectorAll('.form-section');
+const formTitle = document.getElementById('formTitle');
+const formSub = document.getElementById('formSub');
+
+function switchTab(mode) {
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === mode));
+  sections.forEach(s => s.classList.toggle('active', s.id === `${mode}Form`));
+  clearFieldErrors();
+  if (mode === 'login') {
+    formTitle.textContent = 'Welcome back';
+    formSub.textContent = 'Sign in to continue your review journey.';
+  } else {
+    formTitle.textContent = 'Create your account';
+    formSub.textContent = 'Start your structured BLEPP review today.';
+  }
+}
+
+tabs.forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+document.querySelectorAll('[data-switch]').forEach(el => {
+  el.addEventListener('click', (e) => { e.preventDefault(); switchTab(el.dataset.switch); });
+});
+
+// ===== Password visibility =====
+document.querySelectorAll('.toggle-pass').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.target);
+    input.type = input.type === 'password' ? 'text' : 'password';
+  });
+});
+
+// ===== Password strength =====
+const regPassword = document.getElementById('regPassword');
+const passStrength = document.getElementById('passStrength');
+regPassword.addEventListener('input', () => {
+  const v = regPassword.value;
+  let score = 0;
+  if (v.length >= 8) score++;
+  if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+  if (/\d/.test(v)) score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+  passStrength.className = 'pass-strength ' + (['', 'weak', 'fair', 'good', 'strong'][score] || '');
+});
+
+// ===== Forgot password =====
+const forgotModal = document.getElementById('forgotModal');
+document.getElementById('forgotLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  document.getElementById('forgotEmail').value = document.getElementById('loginEmail').value;
+  forgotModal.classList.add('open');
+});
+document.getElementById('forgotCancel').addEventListener('click', () => forgotModal.classList.remove('open'));
+forgotModal.addEventListener('click', (e) => { if (e.target === forgotModal) forgotModal.classList.remove('open'); });
+
+document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('forgotEmail').value.trim();
+  const errEl = document.getElementById('forgotErr');
+  errEl.classList.remove('show');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errEl.textContent = 'Please enter a valid email address.';
+    errEl.classList.add('show');
+    return;
+  }
+  const btn = document.getElementById('forgotSubmit');
+  setLoading(btn, true, 'Sending...');
+  try {
+    await sendPasswordResetEmail(auth, email);
+    forgotModal.classList.remove('open');
+    showToast('success', 'Reset email sent', 'Check your inbox for the password reset link.');
+  } catch (err) {
+    errEl.textContent = authErrorMessage(err.code);
+    errEl.classList.add('show');
+  } finally {
+    setLoading(btn, false);
+  }
+});
+
+// ===== Terms modal =====
+const termsModal = document.getElementById('termsModal');
+document.getElementById('termsLink').addEventListener('click', (e) => { e.preventDefault(); termsModal.classList.add('open'); });
+document.getElementById('termsOk').addEventListener('click', () => { termsModal.classList.remove('open'); document.getElementById('acceptTerms').checked = true; });
+termsModal.addEventListener('click', (e) => { if (e.target === termsModal) termsModal.classList.remove('open'); });
+
+// ===== Login =====
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearFieldErrors();
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const remember = document.getElementById('rememberMe').checked;
+  let valid = true;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showFieldError('loginEmailErr', 'Please enter a valid email address.');
+    document.getElementById('loginEmail').classList.add('invalid');
+    valid = false;
+  }
+  if (!password) {
+    showFieldError('loginPasswordErr', 'Please enter your password.');
+    document.getElementById('loginPassword').classList.add('invalid');
+    valid = false;
+  }
+  if (!valid) return;
+
+  const btn = document.getElementById('loginBtn');
+  setLoading(btn, true, 'Signing in...');
+  try {
+    await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+    await signInWithEmailAndPassword(auth, email, password);
+    showToast('success', 'Welcome back', 'Redirecting to your dashboard...');
+    setTimeout(() => window.location.href = 'main.html', 700);
+  } catch (err) {
+    showToast('error', 'Sign-in failed', authErrorMessage(err.code));
+    setLoading(btn, false);
+  }
+});
+
+// ===== Register =====
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearFieldErrors();
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const confirm = document.getElementById('regConfirm').value;
+  const accepted = document.getElementById('acceptTerms').checked;
+  let valid = true;
+  if (name.length < 2) {
+    showFieldError('regNameErr', 'Please enter your full name.');
+    document.getElementById('regName').classList.add('invalid');
+    valid = false;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showFieldError('regEmailErr', 'Please enter a valid email address.');
+    document.getElementById('regEmail').classList.add('invalid');
+    valid = false;
+  }
+  if (password.length < 8) {
+    showFieldError('regPasswordErr', 'Password must be at least 8 characters.');
+    document.getElementById('regPassword').classList.add('invalid');
+    valid = false;
+  }
+  if (password !== confirm) {
+    showFieldError('regConfirmErr', 'Passwords do not match.');
+    document.getElementById('regConfirm').classList.add('invalid');
+    valid = false;
+  }
+  if (!accepted) {
+    showFieldError('acceptTermsErr', 'You must accept the Terms & Privacy Policy.');
+    valid = false;
+  }
+  if (!valid) return;
+
+  const btn = document.getElementById('registerBtn');
+  setLoading(btn, true, 'Creating account...');
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(cred.user, { displayName: name });
+    await setDoc(doc(db, 'users', cred.user.uid), {
+      fullName: name,
+      email,
+      photoURL: '',
+      provider: 'password',
+      createdAt: serverTimestamp(),
+      lastLogin: serverTimestamp(),
+      preferences: { theme: 'light', fontSize: 16 }
+    });
+    showToast('success', 'Account created', 'Welcome to PMLE 2027. Redirecting...');
+    setTimeout(() => window.location.href = 'main.html', 800);
+  } catch (err) {
+    showToast('error', 'Registration failed', authErrorMessage(err.code));
+    setLoading(btn, false);
+  }
+});
+
+// ===== Google sign-in =====
+async function googleAuth() {
+  try {
+    const result = await signInWithPopup(auth, googleProvider);
+    const user = result.user;
+    const userRef = doc(db, 'users', user.uid);
+    const snap = await getDoc(userRef);
+    if (!snap.exists()) {
+      await setDoc(userRef, {
+        fullName: user.displayName || 'Learner',
+        email: user.email,
+        photoURL: user.photoURL || '',
+        provider: 'google',
+        createdAt: serverTimestamp(),
+        lastLogin: serverTimestamp(),
+        preferences: { theme: 'light', fontSize: 16 }
+      });
+    } else {
+      await setDoc(userRef, { lastLogin: serverTimestamp() }, { merge: true });
+    }
+    showToast('success', 'Signed in', 'Redirecting to your dashboard...');
+    setTimeout(() => window.location.href = 'main.html', 700);
+  } catch (err) {
+    showToast('error', 'Google sign-in failed', authErrorMessage(err.code));
+  }
+}
+document.getElementById('googleLogin').addEventListener('click', googleAuth);
+document.getElementById('googleRegister').addEventListener('click', googleAuth);
+
+// ===== Auth state: redirect if already authenticated =====
+onAuthStateChanged(auth, (user) => {
+  if (user) window.location.href = 'main.html';
+});
+
+// ===== Deep link mode =====
+const params = new URLSearchParams(window.location.search);
+if (params.get('mode') === 'register') switchTab('register');
+</script>
+</body>
+</html>
