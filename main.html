@@ -1023,7 +1023,7 @@ const MOCK_EXAMS = [
 ];
 
 /* RESOURCES (extended) */
-const RESOURCES = [
+/* const RESOURCES = [
   { id: 'res-prc', title: 'Professional Regulation Commission', subjectId: 'official', resourceType: 'official', url: 'https://www.prc.gov.ph', source: 'PRC', verified: true, description: 'Official PRC website for announcements and examination schedules.' },
   { id: 'res-prc-psych', title: 'PRC Board Exam Requirements', subjectId: 'official', resourceType: 'official', url: 'https://www.prc.gov.ph/list-of-requirements', source: 'PRC', verified: true, description: 'Official Professional Regulatory Board Examinations Requirements' },
   { id: 'res-apa', title: 'American Psychological Association', subjectId: 'mixed', resourceType: 'website', url: 'https://www.apa.org', source: 'APA', verified: true, description: 'Professional psychology association with academic and clinical resources.' },
@@ -1031,6 +1031,233 @@ const RESOURCES = [
   { id: 'res-who-icd', title: 'WHO ICD-11', subjectId: 'abnormal', resourceType: 'article', url: 'https://icd.who.int', source: 'WHO', verified: true, description: 'International Classification of Diseases, 11th revision.' },
   { id: 'res-siop', title: 'Society for Industrial and Organizational Psychology', subjectId: 'io', resourceType: 'website', url: 'https://www.siop.org', source: 'SIOP', verified: true, description: 'Division 14 of APA; professional IO psychology association.' },
   { id: 'res-testing-apa', title: 'APA Testing & Assessment', subjectId: 'assessment', resourceType: 'website', url: 'https://www.apa.org/topics/testing-assessment', source: 'APA', verified: true, description: 'Guidelines, standards, and resources on psychological testing.' }
+]; */
+
+  
+const ADDITIONAL_RESOURCES = [
+  // ==========================================
+  // PHILIPPINE LICENSURE & PROFESSIONAL REFERENCES
+  // ==========================================
+  {
+    id: 'res-pap',
+    title: 'Psychological Association of the Philippines',
+    subjectId: 'official',
+    resourceType: 'official',
+    url: 'https://pap.ph',
+    source: 'PAP',
+    verified: true,
+    description: 'Philippine professional psychology organization, publications, professional updates, and resources.'
+  },
+  {
+    id: 'res-pap-resources',
+    title: 'PAP Professional Resources',
+    subjectId: 'official',
+    resourceType: 'official',
+    url: 'https://pap.ph/resources',
+    source: 'PAP',
+    verified: true,
+    description: 'Professional resources, RA 10029, and Philippine psychology ethics documents.'
+  },
+  {
+    id: 'res-ra10029',
+    title: 'Republic Act No. 10029 – Philippine Psychology Act of 2009',
+    subjectId: 'official',
+    resourceType: 'article',
+    url: 'https://lawphil.net/statutes/repacts/ra2010/ra_10029_2010.html',
+    source: 'Lawphil',
+    verified: true,
+    description: 'The Philippine law governing the regulation and practice of psychology and psychometrics.'
+  },
+  {
+    id: 'res-ra10029-prc',
+    title: 'RA 10029 – Official PRC Copy',
+    subjectId: 'official',
+    resourceType: 'official',
+    url: 'https://www.prc.gov.ph/uploaded/documents/BoardofPsychology-RA.pdf',
+    source: 'PRC',
+    verified: true,
+    description: 'Official PRC-hosted copy of the Philippine Psychology Act of 2009.'
+  },
+  {
+    id: 'res-psych-irr',
+    title: 'Implementing Rules and Regulations of RA 10029',
+    subjectId: 'official',
+    resourceType: 'official',
+    url: 'https://www.prc.gov.ph/sites/default/files/Board%20of%20Psychology%20-%20Implementing%20Rules%20and%20Regulation_0.pdf',
+    source: 'PRC',
+    verified: true,
+    description: 'Implementing rules and regulations governing psychology and psychometrics in the Philippines.'
+  },
+  {
+    id: 'res-prc-tos',
+    title: 'Enhanced Table of Specifications – Psychology Licensure Examinations',
+    subjectId: 'mixed',
+    resourceType: 'official',
+    url: 'https://www.prc.gov.ph/sites/default/files/2023-02%20publishedPSYCHO.pdf',
+    source: 'PRC',
+    verified: true,
+    description: 'PRC Board of Psychology Resolution No. 02, Series of 2023, adopting the enhanced examination specifications.'
+  },
+
+  // ==========================================
+  // PSYCHOLOGICAL ASSESSMENT & PSYCHOMETRICS
+  // ==========================================
+  {
+    id: 'res-testing-standards',
+    title: 'Standards for Educational and Psychological Testing',
+    subjectId: 'assessment',
+    resourceType: 'book',
+    url: 'https://www.testingstandards.net',
+    source: 'AERA, APA, NCME',
+    verified: true,
+    description: 'Important professional standards covering test development, reliability, validity, fairness, and test use.'
+  },
+  {
+    id: 'res-apa-dictionary',
+    title: 'APA Dictionary of Psychology',
+    subjectId: 'assessment',
+    resourceType: 'website',
+    url: 'https://dictionary.apa.org',
+    source: 'APA',
+    verified: true,
+    description: 'Definitions of psychological concepts, assessment terminology, and technical vocabulary.'
+  },
+  {
+    id: 'res-pearson-assessment',
+    title: 'Pearson Assessments',
+    subjectId: 'assessment',
+    resourceType: 'website',
+    url: 'https://www.pearsonassessments.com',
+    source: 'Pearson',
+    verified: true,
+    description: 'Educational materials and information about psychological and educational assessment.'
+  },
+
+  // ==========================================
+  // THEORIES OF PERSONALITY
+  // ==========================================
+  {
+    id: 'res-openstax-psych',
+    title: 'OpenStax Psychology Textbook',
+    subjectId: 'mixed',
+    resourceType: 'book',
+    url: 'https://openstax.org/books/psychology-2e/pages/1-introduction',
+    source: 'OpenStax',
+    verified: true,
+    description: 'Free introductory psychology textbook covering major psychological theories, research, cognition, personality-related concepts, and behavior.'
+  },
+  {
+    id: 'res-simplypsychology',
+    title: 'Simply Psychology',
+    subjectId: 'personality',
+    resourceType: 'website',
+    url: 'https://www.simplypsychology.org',
+    source: 'Simply Psychology',
+    verified: true,
+    description: 'Accessible explanations of psychological theories, researchers, experiments, and personality concepts.'
+  },
+
+  // ==========================================
+  // ABNORMAL PSYCHOLOGY
+  // ==========================================
+  {
+    id: 'res-nimh',
+    title: 'National Institute of Mental Health',
+    subjectId: 'abnormal',
+    resourceType: 'official',
+    url: 'https://www.nimh.nih.gov',
+    source: 'NIMH',
+    verified: true,
+    description: 'Research-based information about mental disorders, symptoms, treatment, and mental health research.'
+  },
+  {
+    id: 'res-nimh-health',
+    title: 'NIMH Mental Health Information',
+    subjectId: 'abnormal',
+    resourceType: 'website',
+    url: 'https://www.nimh.nih.gov/health',
+    source: 'NIMH',
+    verified: true,
+    description: 'Educational materials about mental health conditions, diagnosis, treatment, and research.'
+  },
+  {
+    id: 'res-medlineplus',
+    title: 'MedlinePlus – Mental Health',
+    subjectId: 'abnormal',
+    resourceType: 'website',
+    url: 'https://medlineplus.gov/mentalhealth.html',
+    source: 'U.S. National Library of Medicine',
+    verified: true,
+    description: 'Reliable health information and educational references about mental health conditions.'
+  },
+
+  // ==========================================
+  // INDUSTRIAL-ORGANIZATIONAL PSYCHOLOGY
+  // ==========================================
+  {
+    id: 'res-apa-work',
+    title: 'APA – Work and Organizational Psychology',
+    subjectId: 'io',
+    resourceType: 'website',
+    url: 'https://www.apa.org/topics/healthy-workplaces',
+    source: 'APA',
+    verified: true,
+    description: 'Research and educational resources concerning workplace behavior, employee well-being, and organizational environments.'
+  },
+  {
+    id: 'res-shrm',
+    title: 'Society for Human Resource Management',
+    subjectId: 'io',
+    resourceType: 'website',
+    url: 'https://www.shrm.org',
+    source: 'SHRM',
+    verified: true,
+    description: 'Resources covering human resource management, recruitment, selection, training, and employee relations.'
+  },
+
+  // ==========================================
+  // RESEARCH & ACADEMIC DATABASES
+  // ==========================================
+  {
+    id: 'res-pubmed',
+    title: 'PubMed',
+    subjectId: 'mixed',
+    resourceType: 'database',
+    url: 'https://pubmed.ncbi.nlm.nih.gov',
+    source: 'NCBI',
+    verified: true,
+    description: 'Searchable database of biomedical and behavioral science research publications.'
+  },
+  {
+    id: 'res-doaj',
+    title: 'Directory of Open Access Journals',
+    subjectId: 'mixed',
+    resourceType: 'database',
+    url: 'https://doaj.org',
+    source: 'DOAJ',
+    verified: true,
+    description: 'Directory of peer-reviewed open-access journals and scholarly articles.'
+  },
+  {
+    id: 'res-google-scholar',
+    title: 'Google Scholar',
+    subjectId: 'mixed',
+    resourceType: 'database',
+    url: 'https://scholar.google.com',
+    source: 'Google',
+    verified: true,
+    description: 'Search engine for academic literature, scholarly articles, theses, books, and research papers.'
+  },
+  {
+    id: 'res-core',
+    title: 'CORE Research Database',
+    subjectId: 'mixed',
+    resourceType: 'database',
+    url: 'https://core.ac.uk',
+    source: 'CORE',
+    verified: true,
+    description: 'Open-access research papers and academic publications from repositories worldwide.'
+  }
 ];
 
 /* SEED FLASHCARDS (default global deck) */
